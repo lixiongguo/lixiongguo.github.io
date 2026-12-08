@@ -10,24 +10,34 @@ categories: ["Parameterization", "Parameterization-OptimalTransport"]
 ## Monge问题与Kantorivch问题
 
 **Monge 问题（原始形式）**：给定两个概率测度 $\mu$（定义在 $X$ 上）和 $\nu$（定义在 $Y$ 上），以及代价函数 $c(x,y)$（表示将单位质量从 $x$ 运到 $y$ 所需的代价），求映射 $T: X \to Y$ 使得：
+
 $$
- \min_{T} \int_X c(x, T(x)) \, d\mu(x) \quad \text{s.t.} \quad T_{\#}\mu = \nu
-$$
+ \min_{T} \int_X c(x, T(x)) \, d\mu(x)  \\
+ \text{s.t.} T_{\#}\mu = \nu
+$$ 
 
 其中 $T_{\#}\mu = \nu$ 是**推前（push-forward）条件**，即对任意可测集 $B \subseteq Y$：
+
 $$
  \nu(B) = \mu(T^{-1}(B))
 $$
 
-Monge 问题的本质困难在于：$T$ 必须是**映射**（每个 $x$ 只能映射到唯一一个 $y$），这意味着质量不允许分裂。这导致问题**非凸且可能无解**。
+Monge问题的**本质困难**在于：
 
- **Kantorovich 问题**：将映射要求放宽为**传输计划（transport plan）** $\pi$——一个定义在乘积空间 $X \times Y$ 上的联合概率测度。$\pi(x,y)$ 表示从 $x$ 运往 $y$ 的质量份额：
+$T$ 必须是**映射**（每个 $x$ 只能映射到唯一一个 $y$），这意味着质量不允许分裂。这导致问题**非凸且可能无解**。
+
+所以可以将 Monge 问题松弛为以下形式 **Kantorovich 问题**
+
+将映射要求放宽为**传输计划（transport plan）** $\pi$ :
+
+一个定义在乘积空间 $X \times Y$ 上的联合概率测度。$\pi(x,y)$ 表示从 $x$ 运往 $y$ 的质量份额
 
 $$
  \min_{\pi \in \Pi(\mu,\nu)} \int_{X \times Y} c(x,y) \, d\pi(x,y)
 $$
 
- 其中 $\Pi(\mu,\nu)$ 是所有边缘分布分别为 $\mu$ 和 $\nu$ 的联合概率测度的集合：
+其中 $\Pi(\mu,\nu)$ 是所有边缘分布分别为 $\mu$ 和 $\nu$ 的联合概率测度的集合
+
 $$
 \Pi(\mu,\nu) = \left\{ \pi \mid \pi_x = \mu,\; \pi_y = \nu \right\}
 $$
