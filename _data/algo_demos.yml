@@ -93,6 +93,6 @@
 
 - id: quad-meshing
   title: 四边形网格
-  url: /quad_meshing.html
-  models_dir: assets/Models2
-  ready: true
+  url: /quadmesh.html
+  models_dir: assets/Quadmesh
+  ready: false
