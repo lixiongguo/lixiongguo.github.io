@@ -47,33 +47,12 @@
   detail_url: "/gallery/ik-spider.html"
   ready: true
 
-- slug: water-2d
-  title: 2D 交互水面
-  description: 二维波方程高度场模拟：点击拖拽制造涟漪，浮球随波面起伏并与水面双向耦合，支持雨滴模式。
-  thumbnail: /assets/gallery/water-2d.svg
-  detail_url: "/gallery/water-2d.html"
-  ready: false
-
 - slug: water-line
   title: 2D 水线波动
   description: 侧视一维水面：平静时水线为直线，点击拖拽或投石激起波动，阻尼控制波纹衰减，小黄鸭随波漂移。
   thumbnail: /assets/gallery/water-line.svg
   detail_url: "/gallery/water-line.html"
   ready: true
-
-- slug: sph-water
-  title: SPH / PBF 粒子水体
-  description: 拉格朗日粒子流体：可切换 SPH 力积分或 PBF 位置约束，Poly6/Spiky 核，拖拽推动与注水交互。
-  thumbnail: /assets/gallery/sph-water.svg
-  detail_url: "/gallery/sph-water.html"
-  ready: false
-
-- slug: water-euler
-  title: 欧拉网格流体
-  description: Stable Fluids 二维欧拉网格：半拉格朗日平流、压力投影与染料示踪，拖拽搅动水体，可显示速度场。
-  thumbnail: /assets/gallery/water-euler.svg
-  detail_url: "/gallery/water-euler.html"
-  ready: false
 
 - slug: little-tokyo
   title: Draco GLB 渲染
