@@ -83,8 +83,8 @@
 - id: uv-unwrap-origami
   title: 参数化与折纸展开
   url: /uv-unwrap-origami.html
-  models_dir: assets/Models
-  ready: false
+  models_dir: assets/OtherModels
+  ready: true
 
 - id: voronoi_delaunay
   title: Voronoi / Delaunay
@@ -95,4 +95,4 @@
   title: 四边形网格
   url: /quadmesh.html
   models_dir: assets/Quadmesh
-  ready: false
+  ready: true

@@ -688,6 +688,15 @@
       }
       function initModelOptions() {
         populateSelect(modelSelect, MODEL_CATALOG);
+        // 默认选中带边界的模型：Tutte 需要边界，闭合网格会直接报错
+        var preferredFile = 'armadillo_F99975.obj';
+        var keys = Object.keys(MODEL_CATALOG);
+        for (var i = 0; i < keys.length; i++) {
+          if (MODEL_CATALOG[keys[i]].file === preferredFile) {
+            modelSelect.value = keys[i];
+            break;
+          }
+        }
       }
 
       function resize() {

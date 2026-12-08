@@ -147,6 +147,23 @@ document.addEventListener('DOMContentLoaded', function () {
 	</ul>
 </div> -->
 
+<!-- 算法测试：只列出已开放且页面确实存在的 Demo -->
+<div class="sidebar-item sidebar-nav algo-section">
+	<ul class="nav">
+		<li class="nav-title">⚙️ 算法测试</li>
+		{% for demo in site.data.algo_demos %}
+		{% assign demo_page = site.pages | where: "url", demo.url | first %}
+		{% if demo.ready and demo_page %}
+		<li>
+			<a class="nav-item algo-link-with-icon" href="{{ demo.url | relative_url }}" target="_blank" rel="noopener">
+				<span class="algo-mini-icon" aria-hidden="true"></span>{{ demo.title }}
+			</a>
+		</li>
+		{% endif %}
+		{% endfor %}
+	</ul>
+</div>
+
 <!-- 机器学习 - 文章目录树 -->
 <div class="sidebar-item sidebar-nav">
   {% assign ml_cats = "ProbabilityGraphModel|DiffusionModel|DiffusionSupplement|ReinforcementLearning" | split: "|" %}
