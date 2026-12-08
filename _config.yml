@@ -9,6 +9,15 @@ markdown: kramdown
 kramdown:
   math_engine: mathjax
   entity_output: as_char  # 保留原始符号
+
+# 渲染门禁（见 _plugins/markdown_lint.rb，自动修复见 _plugins/math_pipe_guard.rb）
+# 本地 ruby scripts/lint_markdown.rb 可离线跑一遍
+markdown_lint:
+  strict: true        # production 构建发现隐患即中止，阻断 GitHub Pages 部署
+  max_report: 20      # 日志里最多列出的条目数
+  ignore_paths:       # 存量待清理文件：修好后请删除对应项
+    - "2.扩散模型/2020-09-01-DDPM：去噪扩散概率模型.md"      # 残留 Git 冲突标记，待人工合并
+    - "2.扩散模型/2020-10-01-DDIM：去噪扩散隐式模型.md"      # 残留 Git 冲突标记（整篇两版并存），待人工合并
 excerpt_separator: <!--more-->
 # highlighter-theme:autumn
 highlighter-theme : emacs

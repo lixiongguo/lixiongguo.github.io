@@ -9,7 +9,7 @@
 
 ### 从 Cauchy–Riemann 到共轭调和对
 
-<img src="/Users/lgxgeogo/Desktop/MyDoc/lixiongguo.github.io/imgs//image-20260717222501338.png" alt="image-20260717222501338" style="zoom:50%;" />
+<img src="/imgs/image-20260717222501338.png" alt="image-20260717222501338" style="zoom:50%;" />
 
 设 $f=a+b\mathrm{i}$，$J$ 为切平面上逆时针旋转 $90^\circ$。全纯条件
 

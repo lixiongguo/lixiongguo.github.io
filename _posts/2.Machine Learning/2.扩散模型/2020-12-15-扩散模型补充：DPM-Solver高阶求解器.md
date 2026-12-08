@@ -229,10 +229,8 @@ $$
 
 1. $\tilde{x}_{t_0} \leftarrow x_T$
 2. **for** $i = 1$ **to** $M$：
-   - $u_i \leftarrow \dfrac{\alpha_{s_i}}{\alpha_{t_{i-1}}} \tilde{x}_{t_{i-1}}
-     - \sigma_{s_i}\bigl(e^{h_i/2}-1\bigr)\,\epsilon_\theta(\tilde{x}_{t_{i-1}}, t_{i-1})$
-   - $\tilde{x}_{t_i} \leftarrow \dfrac{\alpha_{t_i}}{\alpha_{t_{i-1}}} \tilde{x}_{t_{i-1}}
-     - \sigma_{t_i}(e^{h_i}-1)\,\epsilon_\theta(u_i, s_i)$
+   - $u_i \leftarrow \dfrac{\alpha_{s_i}}{\alpha_{t_{i-1}}} \tilde{x}_{t_{i-1}} - \sigma_{s_i}\bigl(e^{h_i/2}-1\bigr)\,\epsilon_\theta(\tilde{x}_{t_{i-1}}, t_{i-1})$
+   - $\tilde{x}_{t_i} \leftarrow \dfrac{\alpha_{t_i}}{\alpha_{t_{i-1}}} \tilde{x}_{t_{i-1}} - \sigma_{t_i}(e^{h_i}-1)\,\epsilon_\theta(u_i, s_i)$
 3. **return** $\tilde{x}_{t_M}$
 
 每步 **2 次** NFE；CIFAR-10 上 12 NFE 时 FID 约 5.28，同 NFE 的 RK2 约 16.40。

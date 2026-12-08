@@ -757,7 +757,7 @@ a.nav-item:hover { color: #777; }
   display: inline-flex !important;
   align-items: center;
   gap: 4px;
-  font-size: 100% !important;
+  font-size: 108% !important;
   color: #ccc !important;
   text-transform: none !important;
 }
@@ -792,7 +792,7 @@ a.nav-item:hover { color: #777; }
 
 .sidebar-post-link {
   display: block;
-  font-size: 0.95em;
+  font-size: 1.02em;
   font-weight: 600;
   font-family: "Noto Sans", sans-serif;
   color: #aaa;
