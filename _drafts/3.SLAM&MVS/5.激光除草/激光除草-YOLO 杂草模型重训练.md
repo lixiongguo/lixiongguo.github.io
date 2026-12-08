@@ -308,4 +308,4 @@ python validate_weed.py --weights runs/detect/weed_v1/weights/best.pt --save-pre
 
 ### 训练结果
 
-![image-20260716145002815](../../../imgs/image-20260716145002815.png)
+![image-20260716145002815](/imgs/image-20260716145002815.png)

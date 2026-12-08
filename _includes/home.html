@@ -1,4 +1,4 @@
-<script>
+<!-- <script>
   // 进入主页时随机跳转到一篇参数化文章
   (function() {
     var paramUrls = [
@@ -11,6 +11,21 @@
       var idx = Math.floor(Math.random() * paramUrls.length);
       window.location.replace(paramUrls[idx]);
     }
+  })();
+</script> -->
+
+<script>
+  // 进入主页时直接跳转到系列第一篇「曲面展开前言」
+  (function() {
+    {%- assign preface_post = site.posts | where_exp: "post", "post.title == '曲面展开前言'" | first -%}
+    {%- if preface_post -%}
+    window.location.replace("{{ preface_post.url | relative_url }}");
+    {%- else -%}
+    {%- assign param_posts = site.posts | where_exp: "post", "post.path contains 'Parameterization'" | sort: "date" -%}
+    {%- if param_posts.size > 0 -%}
+    window.location.replace("{{ param_posts.first.url | relative_url }}");
+    {%- endif -%}
+    {%- endif -%}
   })();
 </script>
 

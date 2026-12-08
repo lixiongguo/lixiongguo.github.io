@@ -17,7 +17,7 @@ $$
 
 对实体形状，还有一个等价的连续写法：把变形梯度 $\mathbf{F}:=\mathbf{I}+\nabla\mathbf{d}$（$\mathbf{d}=\mathbf{p}'-\mathbf{p}$ 为位移）与最近旋转比较，$\int\lVert\mathbf{F}-\mathbf{R}\rVert ^2\,dA$ 即共旋线弹性（[Chao et al. 2010]）。
 
-![大旋转下的 ARAP 变形](../../../imgs/knight-arap-large-rotation.gif)
+![大旋转下的 ARAP 变形](/imgs/knight-arap-large-rotation.gif)
 
 ## 局部步：求每个顶点的最优旋转
 

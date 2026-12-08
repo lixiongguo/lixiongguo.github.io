@@ -43,6 +43,8 @@ if files.empty?
   exit 0
 end
 
+Jekyll::MarkdownLint.source_root = ROOT.to_s
+
 skipped = 0
 issues = files.flat_map do |file|
   rel = Pathname.new(file).relative_path_from(ROOT).to_s.tr('\\', '/')

@@ -66,11 +66,35 @@ $$
  - $\phi$ 满足 Monge-Ampère 方程 $\det(D^2\phi) \cdot \nu(\nabla\phi) = \mu$
  - $\phi^*$（$\phi$ 的凸共轭）是 Kantorovich 对偶问题的解
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250928212316955.png)
+而由于 $c(x,y)=\frac{1}{2}\lVert x-y\rVert ^2=\frac{1}{2}\lVert x\rVert ^2-\langle x,y\rangle+\frac{1}{2}\lVert y\rVert ^2$，可得
 
-*由 $c(x,y)=\frac{1}{2}\lVert x-y\rVert ^2$ 展开，Kantorovich 势取 $\tilde\phi(x)=\phi(x)-\frac{1}{2}\lVert x\rVert ^2$、$\tilde\psi(y)=\phi^*(y)-\frac{1}{2}\lVert y\rVert ^2$，满足 $\tilde\phi(x)+\tilde\psi(y)=\langle x,y\rangle$ 于最优对上。
+$$
+\left(\phi(x)-\frac{1}{2}\lVert x\rVert ^2\right)+\left(\phi^*(y)-\frac{1}{2}\lVert y\rVert ^2\right) = -c(x,y)
+$$
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250928212149743.png)
+所以 Kantorovich potentials 可设为
+
+$$
+\tilde\phi(x)=\phi(x)-\frac{1}{2}\lVert x\rVert ^2,\qquad
+\tilde\psi(y)=\phi^*(y)-\frac{1}{2}\lVert y\rVert ^2
+$$
+
+从而满足 $\tilde\phi(x)+\tilde\psi(y)\le -c(x,y)$（取决于对偶形式符号约定）。
+
+令 $\phi$ 为 Brenier potential（凸函数），则最优传输映射为
+
+$$
+T(x)=\nabla\phi(x)
+$$
+
+而 Kantorovich potential 对 $(\phi_K,\psi_K)$ 可取为
+
+$$
+\phi_K(x)=\phi(x)-\frac{1}{2}\lVert x\rVert ^2,\qquad
+\psi_K(y)=\phi^*(y)-\frac{1}{2}\lVert y\rVert ^2
+$$
+
+其中 $\phi^*$ 是 $\phi$ 的凸共轭（Legendre–Fenchel 变换）。
 
 **最终公式（二次代价下）**：用源空间 Kantorovich 势 $\phi_K$ 表示传输映射
 

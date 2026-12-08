@@ -56,7 +56,7 @@ $$
 > Bhatnagar et al., *Combining Implicit Function Learning and Parametric Models for 3D Human Reconstruction*（**IP-Net / IPNet**）, ECCV 2020.  
 > 项目页：[virtualhumans.mpi-inf.mpg.de/ipnet](https://virtualhumans.mpi-inf.mpg.de/ipnet/) · 代码常与 MPI / RVH 网格配准工具链对照使用。
 
-![屏幕截图12](../../../imgs/屏幕截图12-1795079134512-16.png)
+![屏幕截图12](/imgs/屏幕截图12-1795079134512-16.png)
 
 ### 要解决什么问题
 

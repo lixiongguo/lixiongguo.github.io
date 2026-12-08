@@ -1,8 +1,17 @@
 # frozen_string_literal: true
 
-# 行内公式 $...$ 里的裸 | 会被 kramdown 当作表格列分隔符：
-# 整行可能被误判为 <table>，$ 配对被截断，后续公式全部裸露成源码。
-# 本插件在渲染前把行内公式中的 | 规范化为 \vert（|| 规范化为 \Vert），
+# 行内公式 $...$ 有两类会被 kramdown 静默改坏的写法，本插件在渲染前规范化：
+#
+# ① 裸 | ：kramdown 当作表格列分隔符，整行可能被误判为 <table>，$ 配对被截断，
+#    后续公式全部裸露成源码。→ 规范化为 \vert（|| 规范化为 \Vert）。
+# ② 反斜杠 ：kramdown 视 \ 为转义符，行内公式里的 \\ 会被折成单个 \，
+#    于是 \begin{pmatrix}0&-1\\1&0\end{pmatrix} 变成 0&-1\1&0，
+#    MathJax 解析失败、整段裸露成源码（表格单元格里尤其常见）。
+#    → 把行内公式内的反斜杠连写长度翻倍，kramdown 折叠后 MathJax 拿到的仍是原文。
+#    （对 \sigma 这类单个反斜杠同样安全：\\sigma 折叠后仍等于 \sigma）
+# ③ 星号 ：kramdown 把公式里的 * 当斜体定界符，一行里出现两个 ^*（\phi^*、x^*）
+#    就会凭空插进 <em>，把公式从中间劈开，后半段裸露成源码。→ 行内公式里的 * 改写为 \ast。
+#
 # 源码保持原样可读；显示块 $$...$$、fenced code、行内 code 一律不动。
 #
 # 不做的事：非 math 上下文里的裸 | （正文/行内 code 中）kramdown 同样会切表格，
@@ -17,7 +26,7 @@ module Jekyll
     module_function
 
     def normalize(text)
-      return text if text.nil? || !text.include?('|')
+      return text if text.nil? || !(text.include?('|') || text.include?('$'))
 
       fence = nil
       in_display = false
@@ -127,8 +136,42 @@ module Jekyll
           # \vert 后面紧跟字母会被读成未定义的控制词（\vertf），必须留一个空格
           vert += ' ' if math[i].to_s.match?(/[A-Za-z]/)
           out << vert
+        elsif ch == '*' && !guard.any? { |r| r.cover?(i) }
+          # kramdown 会把公式里的 * 当成斜体定界符：一行里出现两个 ^* （如 \phi^*）就会
+          # 凭空插进 <em>，把公式从中间劈开。改用 \ast，MathJax 渲染结果完全一致（∗）。
+          i += 1
+          star = '\ast'
+          star += ' ' if math[i].to_s.match?(/[A-Za-z]/)
+          out << star
         else
           out << ch
+          i += 1
+        end
+      end
+
+      double_backslashes(out)
+    end
+
+    # kramdown 对行内公式做转义处理：长度为 k 的反斜杠连写会折成 ceil(k/2) 个，
+    # 于是 \\（矩阵换行）变成 \，MathJax 解析失败。这里把连写长度翻倍，
+    # 折叠后刚好还原作者原意；单个 \sigma 翻倍后同样还原成 \sigma，不受影响。
+    def double_backslashes(text)
+      return text unless text.include?('\\')
+
+      out = +''
+      i = 0
+      n = text.length
+
+      while i < n
+        if text[i] == '\\'
+          j = i
+          j += 1 while j < n && text[j] == '\\'
+          # 反斜杠紧邻 $ 或 | 时不翻倍：\\$ 会让 kramdown 把 $ 当成公式边界，
+          # \\| 会被 kramdown 当成未转义的列分隔符
+          out << (['$', '|'].include?(text[j]) ? text[i...j] : '\\' * ((j - i) * 2))
+          i = j
+        else
+          out << text[i]
           i += 1
         end
       end
@@ -162,14 +205,14 @@ end
 
 if defined?(Jekyll::Hooks)
   Jekyll::Hooks.register :documents, :pre_render do |doc|
-    next if doc.content.nil? || !doc.content.include?('|')
+    next if doc.content.nil? || !doc.content.match?(/[|$]/)
 
     normalized = Jekyll::MathPipeGuard.normalize(doc.content)
     doc.content = normalized if normalized != doc.content
   end
 
   Jekyll::Hooks.register :pages, :pre_render do |page, _payload|
-    next if page.content.nil? || !page.content.include?('|')
+    next if page.content.nil? || !page.content.match?(/[|$]/)
 
     normalized = Jekyll::MathPipeGuard.normalize(page.content)
     page.content = normalized if normalized != page.content

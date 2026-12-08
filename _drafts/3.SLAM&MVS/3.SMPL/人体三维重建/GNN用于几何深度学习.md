@@ -12,7 +12,7 @@
 
 这样拓扑可比「SMPL 裁一块当衣服」更自由，对裙等宽松品类更友好。
 
-![屏幕截图_1](../../../imgs/屏幕截图_1.png)
+![屏幕截图_1](/imgs/屏幕截图_1.png)
 
 ### 和 MGN / Octopus 对比
 
@@ -30,7 +30,7 @@
 > Bertiche, Madadi, Escalera, *CLOTH3D: Clothed 3D Humans*, ECCV 2020. arXiv:1912.02792
 > 本地 PDF：`Cloth3D Clothed 3D Humans.pdf`
 >
-> ![image-20261120093030484](../../../imgs/image-20261120093030484.png)
+> ![image-20261120093030484](/imgs/image-20261120093030484.png)
 
 ### 定位：先解决"没有数据"，再给一个生成基线
 

@@ -18,6 +18,7 @@ markdown_lint:
   ignore_paths:       # 存量待清理文件：修好后请删除对应项
     - "2.扩散模型/2020-09-01-DDPM：去噪扩散概率模型.md"      # 残留 Git 冲突标记，待人工合并
     - "2.扩散模型/2020-10-01-DDIM：去噪扩散隐式模型.md"      # 残留 Git 冲突标记（整篇两版并存），待人工合并
+    - "3.强化学习/2022-01-01-强化学习：策略梯度方法.md"        # 引用的 image-20250228120706842.png 仓库内缺失，待补图
 excerpt_separator: <!--more-->
 # highlighter-theme:autumn
 highlighter-theme : emacs

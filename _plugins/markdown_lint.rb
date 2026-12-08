@@ -9,6 +9,7 @@
 # R4 本地图床 : 图片 src 指向 /Users/、C:\、file://  → 站点上必然破图
 # R5 $$ 未闭合: 显示公式块没有收尾的 $$               → 其后全部内容被当成公式
 # R6 冲突标记 : 残留 <<<<<<< / >>>>>>>                 → 说明合并没做完，正文是重复/错乱的
+# R7 图文件缺失: 引用 /imgs/xxx 但仓库里没有该文件     → 部署后必然破图（OSS 404 需用 scripts/check_images.rb --oss 查）
 #
 # 块结构用「配对扫描」判定（代码块按围栏开闭关、显示公式按 $$ 成对），
 # 不用逐行奇偶状态机，避免个别不规范写法让整篇状态错位。
@@ -26,6 +27,15 @@ module Jekyll
     LOCAL_PATH_RE = %r{\A(/Users/|/home/|file://|[A-Za-z]:[\\/])}
 
     module_function
+
+    # 站点源目录，用于解析 /imgs/xxx 是否真有文件
+    def source_root
+      @source_root || Dir.pwd
+    end
+
+    def source_root=(dir)
+      @source_root = dir
+    end
 
     # 返回 [Issue]，path 用于报错定位
     def check(text, path = nil)
@@ -79,9 +89,13 @@ module Jekyll
         end
 
         (line.scan(IMG_MD_RE) + line.scan(IMG_HTML_RE)).each do |(src)|
-          next unless src.to_s.match?(LOCAL_PATH_RE)
-
-          issues << issue(path, lineno, 'R4', "图片使用本机绝对路径 #{src}，部署后必然破图")
+          src = src.to_s
+          if src.match?(LOCAL_PATH_RE)
+            issues << issue(path, lineno, 'R4', "图片使用本机绝对路径 #{src}，部署后必然破图")
+          elsif src.start_with?('/imgs/')
+            file = File.join(source_root, 'imgs', File.basename(src))
+            issues << issue(path, lineno, 'R7', "引用的图片 #{src} 在 imgs/ 下不存在") unless File.exist?(file)
+          end
         end
       end
 
@@ -188,6 +202,7 @@ module Jekyll
     end
 
     def run!(site)
+      self.source_root = site.source if site.respond_to?(:source)
       config = site.config['markdown_lint'] || {}
       ignore = Array(config['ignore_paths']).map(&:to_s)
       max_report = (config['max_report'] || 20).to_i
