@@ -1,19 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1a2840"/>
-      <stop offset="100%" stop-color="#4a7aa8"/>
+      <stop offset="0%" stop-color="#0d1b2a"/>
+      <stop offset="100%" stop-color="#2d5a86"/>
     </linearGradient>
     <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1e5a82"/>
-      <stop offset="100%" stop-color="#061828"/>
+      <stop offset="0%" stop-color="#1e6a96"/>
+      <stop offset="100%" stop-color="#05131f"/>
     </linearGradient>
   </defs>
-  <rect width="400" height="240" fill="url(#sky)"/>
-  <path d="M0,130 L0,240 L400,240 L400,130 Q340,118 280,132 T160,125 T0,130 Z" fill="url(#water)"/>
-  <path d="M0,130 Q80,122 160,128 T320,124 T400,130" fill="none" stroke="rgba(200,235,255,0.9)" stroke-width="2.5"/>
-  <ellipse cx="290" cy="118" rx="18" ry="11" fill="#e8a020"/>
-  <circle cx="302" cy="112" r="7" fill="#f0b030"/>
-  <polygon points="312,115 325,118 312,121" fill="#e07020"/>
-  <text x="200" y="220" text-anchor="middle" fill="#b8dff5" font-family="Segoe UI,sans-serif" font-size="14">2D 4��</text>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <path d="M0,250 Q100,232 200,252 T400,246 T600,256 T800,244 L800,450 L0,450 Z" fill="url(#water)"/>
+  <path d="M0,250 Q100,232 200,252 T400,246 T600,256 T800,244" fill="none" stroke="#9fe8f5" stroke-opacity="0.85" stroke-width="2.5"/>
+  <path d="M0,276 Q120,262 240,280 T480,272 T720,282 L800,276" fill="none" stroke="#5fb6d4" stroke-opacity="0.45" stroke-width="1.6"/>
+  <path d="M0,304 Q140,292 280,308 T560,300 T800,310" fill="none" stroke="#3d8fb0" stroke-opacity="0.3" stroke-width="1.4"/>
+  <g stroke="#7fd7ea" stroke-opacity="0.35" stroke-width="1">
+    <path d="M120,252 L96,450"/>
+    <path d="M280,250 L272,450"/>
+    <path d="M440,248 L456,450"/>
+    <path d="M600,254 L640,450"/>
+  </g>
+  <g fill="#c9f3ff" fill-opacity="0.9">
+    <circle cx="120" cy="252" r="3.2"/>
+    <circle cx="280" cy="250" r="3.2"/>
+    <circle cx="440" cy="248" r="3.2"/>
+    <circle cx="600" cy="254" r="3.2"/>
+  </g>
+  <text x="36" y="64" fill="#d8f4ff" fill-opacity="0.85" font-family="system-ui, sans-serif" font-size="26">2D 水线波动</text>
+  <text x="36" y="94" fill="#9cc7d8" fill-opacity="0.8" font-family="system-ui, sans-serif" font-size="15">wave equation · damping</text>
 </svg>

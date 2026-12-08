@@ -57,13 +57,13 @@
 - slug: little-tokyo
   title: Draco GLB 渲染
   description: 加载 Draco 压缩的 Littlest Tokyo 场景（3.9MB GLB），展示量化+Edgebreaker+熵编码的极致压缩效果。
-  thumbnail: /assets/gallery/little-tokyo.png
+  thumbnail: /assets/gallery/littlest-tokyo/thumb.svg
   detail_url: "/gallery/little-tokyo.html"
   ready: true
 
 - slug: quick-grass
   title: Quick Grass 程序化草地
   description: Three.js 程序化草地：风场驱动草叶摆动、地形高度图、昼夜天空与水体后处理，支持第一/第三人称漫游。
-  thumbnail: /gallery/Quick_Grass/public/textures/grass.png
+  thumbnail: /assets/gallery/quick-grass.svg
   detail_url: "/gallery/Quick_Grass/"
   ready: true

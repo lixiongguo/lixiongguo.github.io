@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1524"/>
+      <stop offset="55%" stop-color="#163a52"/>
+      <stop offset="100%" stop-color="#1c4a34"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f7f49"/>
+      <stop offset="100%" stop-color="#0b1f14"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <path d="M0,300 Q200,244 400,288 T800,266 L800,450 L0,450 Z" fill="url(#ground)"/>
+  <g stroke="#63d68f" stroke-opacity="0.35" stroke-width="1" fill="none">
+    <path d="M0,322 L800,300"/>
+    <path d="M0,356 L800,334"/>
+    <path d="M0,390 L800,368"/>
+    <path d="M0,424 L800,402"/>
+    <path d="M110,312 L66,450"/>
+    <path d="M230,300 L206,450"/>
+    <path d="M350,294 L352,450"/>
+    <path d="M470,290 L500,450"/>
+    <path d="M590,284 L648,450"/>
+    <path d="M710,278 L796,450"/>
+  </g>
+  <g stroke="#8ef0b0" stroke-width="2.4" fill="none" stroke-linecap="round">
+    <path d="M140,372 q6,-40 20,-52"/>
+    <path d="M170,376 q-2,-38 12,-54"/>
+    <path d="M300,360 q6,-46 22,-60"/>
+    <path d="M334,364 q-4,-42 10,-58"/>
+    <path d="M470,352 q8,-50 24,-66"/>
+    <path d="M506,356 q-4,-44 12,-62"/>
+    <path d="M640,344 q8,-52 26,-70"/>
+    <path d="M678,348 q-4,-46 12,-64"/>
+    <path d="M560,392 q6,-30 16,-40"/>
+    <path d="M240,398 q6,-28 16,-38"/>
+  </g>
+  <text x="36" y="64" fill="#d8f4ff" fill-opacity="0.85" font-family="system-ui, sans-serif" font-size="26">Quick Grass</text>
+  <text x="36" y="94" fill="#9cc7d8" fill-opacity="0.8" font-family="system-ui, sans-serif" font-size="15">three.js · procedural terrain</text>
+</svg>
