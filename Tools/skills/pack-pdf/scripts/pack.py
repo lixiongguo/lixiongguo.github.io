@@ -420,6 +420,17 @@ def find_imgs_dir(md: Path) -> Path | None:
 
 def resolve_image(md: Path, raw: str) -> Path:
     clean = unquote(raw.split("#")[0].split("?")[0])
+    # 站点根相对路径（/imgs/x.png）不是文件系统绝对路径：先按仓库根解析
+    if clean.startswith("/") and not Path(clean).exists():
+        imgs = find_imgs_dir(md)
+        if imgs is not None:
+            cand = imgs.parent / clean.lstrip("/")
+            if cand.exists():
+                return cand.resolve()
+            alt = imgs / Path(clean).name
+            if alt.exists():
+                return alt.resolve()
+        return Path(clean)
     if os.path.isabs(clean):
         return Path(clean)
     direct = md.parent / clean
@@ -754,10 +765,19 @@ def install_layout(core, page_break: str = "article") -> None:
                 sep = BREAK
             started_here = True
 
-            # 参考文献常自己写了标题行（`## 参考文献`），再注入一次会重复
+            # 参考文献常自己写了标题行（`## 参考文献` 或 `# 章名 · 参考文献`），
+            # 再注入一次会多出一张只有「参考文献」三个字的空页
             heading = ""
-            if ref and re.match(r"^#{1,3}\s*参考文献", text.lstrip().split("\n", 1)[0]):
+            if ref and re.match(r"^#{1,3}\s*.*参考文献", text.lstrip().split("\n", 1)[0]):
                 title = ""
+            if ref:
+                # 在条目列表前打标记，编译时据此放宽条目间距（见 install_ref_list_gap）
+                text = re.sub(
+                    r"(?m)^(\d+\.\s+\S)",
+                    lambda m: REFLIST_GAP + "\n\n" + m.group(1),
+                    text,
+                    count=1,
+                )
             if not single_chapter and title:
                 state["n"] += 1
                 # <!--art--> 标记文章标题，供分页/居中处理时与正文小标题区分
@@ -786,9 +806,36 @@ def _tex_escape(text: str) -> str:
     return "".join(_TEX_ESCAPE.get(ch, ch) for ch in text)
 
 
+_INLINE_MATH = re.compile(r"(?<!\$)\$([^$]+?)\$(?!\$)")
+
+
+def _tex_escape_heading(text: str) -> str:
+    """标题转义：保留 $...$ 行内公式（转成 \\(...\\)），其余字符照常转义。
+
+    标题会被包装层直接写成 LaTeX，若整串按正文字符转义，`$\\ell_0$` 会印成
+    字面量 `$\\textbackslash{}ell_0$`。这里只转义公式外的部分。
+    """
+    try:
+        from packpdf.preprocess import wrap_chinese_in_math
+    except Exception:
+        wrap_chinese_in_math = None
+
+    out: list[str] = []
+    pos = 0
+    for m in _INLINE_MATH.finditer(text):
+        body = m.group(1).strip()
+        if wrap_chinese_in_math is not None:
+            body = wrap_chinese_in_math(body)
+        out.append(_tex_escape(text[pos:m.start()]))
+        out.append(r"\(" + body + r"\)")
+        pos = m.end()
+    out.append(_tex_escape(text[pos:]))
+    return "".join(out)
+
+
 def chapter_opening(title: str) -> list[str]:
-    """章首页：标题垂直居中、字号加大，下方一条横线，前后各分页。"""
-    t = _tex_escape(title)
+    """章首页：标题垂直居中、字号加大、下方一条横线，前后各分页。"""
+    t = _tex_escape_heading(title)
     return [
         "\\clearpage",
         "",
@@ -810,6 +857,56 @@ def chapter_opening(title: str) -> list[str]:
 
 ARTICLE_MARK = "<!--art-->"
 
+# 参考文献列表的条目间距：默认 \tightlist 把 itemsep/parskip 归零，太挤
+REFLIST_GAP = "\\reflistgap"
+
+
+def reference_heading(title: str) -> list[str]:
+    """参考文献标题：接排在本页顶部，不单独占一张章首页。
+
+    章首页（`chapter_opening`）会把标题垂直居中并前后分页，用在参考文献上会白白
+    多出两张几乎空白的页（标题一页、章首页一页，正文才一页）。参考文献只需要
+    一个居中的小标题加目录条目。
+    """
+    t = _tex_escape_heading(title)
+    return [
+        "\\phantomsection",
+        "\\addcontentsline{toc}{section}{" + t + "}",
+        "\\begin{center}",
+        "{\\Large\\bfseries " + t + "}",
+        "\\end{center}",
+        "\\vspace{1.5mm}",
+        "",
+    ]
+
+
+def install_ref_list_gap(core) -> None:
+    """给参考文献列表条目加间距：\tightlist 换成明确的 itemsep/parskip。"""
+    original = core._fix_latex
+
+    def wrapped(tex):
+        tex = original(tex)
+        if REFLIST_GAP in tex:
+            if "\\providecommand{\\reflistgap}" not in tex:
+                tex = tex.replace(
+                    "\\begin{document}",
+                    "\\providecommand{\\reflistgap}{}\n\\begin{document}",
+                    1,
+                )
+            tex = re.sub(
+                re.escape(REFLIST_GAP)
+                + r"\s*\n\s*\\begin\{enumerate\}\s*\n"
+                + r"\\def\\labelenumi\{\\arabic\{enumi\}\.\}\s*\n\\tightlist",
+                "\\\\begin{enumerate}\n"
+                "\\\\def\\\\labelenumi{\\\\arabic{enumi}.}\n"
+                "\\\\setlength{\\\\itemsep}{0.7em}\n"
+                "\\\\setlength{\\\\parskip}{0.15em}",
+                tex,
+            )
+        return tex
+
+    core._fix_latex = wrapped
+
 # 图片默认只缩不放：超出版心宽/高的图等比缩小，避免溢出压住正文与标题
 GRAPHIC_LIMIT = "\\setkeys{Gin}{max width=\\linewidth,max height=0.85\\textheight}"
 
@@ -817,7 +914,7 @@ GRAPHIC_LIMIT = "\\setkeys{Gin}{max width=\\linewidth,max height=0.85\\textheigh
 def centered_subheading(title: str, article: bool = False) -> list[str]:
     """二级标题居中排：文章标题用 Large 号，正文小标题用 large 号。"""
     size = "\\Large" if article else "\\large"
-    t = _tex_escape(title)
+    t = _tex_escape_heading(title)
     return [
         "",
         "\\begin{center}",
@@ -879,7 +976,11 @@ def install_chapter_breaks(core, enabled: bool = True) -> None:
             elif not in_fence and line.startswith("# "):
                 # 第一个一级标题是书名，已由 \maketitle 打印，不再生成 \section
                 if seen_title:
-                    out.extend(chapter_opening(line[2:].strip()))
+                    t = line[2:].strip()
+                    if "参考文献" in t:
+                        out.extend(reference_heading(t))
+                    else:
+                        out.extend(chapter_opening(t))
                 seen_title = True
                 continue
             elif not in_fence and line.startswith("## "):
@@ -1264,6 +1365,7 @@ def cmd_build(args) -> int:
     page_break = getattr(args, "page_break", "article")
     install_layout(core, page_break)
     install_graphic_limit(core)
+    install_ref_list_gap(core)
     install_chapter_breaks(core, page_break != "none")
 
     if args.output:

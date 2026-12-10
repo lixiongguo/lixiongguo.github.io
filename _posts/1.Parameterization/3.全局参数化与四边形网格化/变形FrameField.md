@@ -27,7 +27,7 @@ mathjax: true
 
 ## 1. 方法总览（Figure 1）
 
-![image-20250923104719017](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250923104719017.png)
+![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250923104719017.png)
 
 论文 Figure 1 的五步流程（从左到右）：
 
