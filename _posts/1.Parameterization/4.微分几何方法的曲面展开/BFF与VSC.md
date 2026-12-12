@@ -123,7 +123,7 @@ $$
 
 前式：给定边界尺度 $u$，调和/Poisson 延拓后读 Neumann，从当前外角 $\kappa$ 中减去即得目标外角。后式：给定目标外角，令 Neumann 数据 $h=\kappa-\widetilde\kappa$，经 Neumann-to-Dirichlet 得边界尺度。伪代码：
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251026182335699.png)
+![Dirichlet–Neumann 互逆算法](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251026182335699.png)
 
 ### 共轭分量
 
@@ -211,11 +211,11 @@ $$
 
 用变分法求切割路径 $\gamma$，使展平后度量扭曲最小，**无需显式参数化**。
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010142551440.png)
+![球面不同接缝的展开对比](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010142551440.png)
 
 网球示意：同一球面、不同接缝（哑铃 / Y 型 / 长螺旋）给出不同平面展开。切割本身是扭曲的控制变量。
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010192434507.png)
+![穿过三角形内部的切割路径](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010192434507.png)
 
 切割可穿过三角形内部，不限于网格边。
 
@@ -231,7 +231,7 @@ $$
 
 （符号约定：此处 $\Delta$ 取正半定 Laplace–Beltrami，$\Delta u=-\mathrm{div}\nabla u$ 时源为 $+K$；与 BFF 节写法一致时只需统一符号。）边界 $u=0$ 表示切割处等距缩放；Springborn 等证明：固定 $\gamma$ 时，这使面积扭曲的 Dirichlet 能量最小。因此**不必算 $f$**，只需求 $u$。
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010142836409.png)
+![切割曲线优化与共形扭曲](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010142836409.png)
 
 定义
 
@@ -262,7 +262,7 @@ $$
 
 ### Céa 方法：从 Lagrangian 到边界速度
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010145117349.png)
+![Céa 方法的形状导数](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010145117349.png)
 
 考虑 PDE 约束目标
 
@@ -272,7 +272,7 @@ J(\Omega')=\int_{\Omega'}j(u)\,dA,
 \Delta u=f\ \text{on }\Omega',\quad u=0\ \text{on }\partial\Omega'.
 $$
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010192645924.png)
+![PDE 约束目标与 Lagrangian](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251010192645924.png)
 
 引入乘子 $p$（内部）、$\lambda$（边界），Lagrangian 为
 

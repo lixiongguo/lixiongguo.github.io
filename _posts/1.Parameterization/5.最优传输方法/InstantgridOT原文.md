@@ -111,7 +111,7 @@ $$
 
 数值观察（见图3）：$\Delta \psi$ 的量级通常远大于 $\det(H_\psi)$。
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250914180450797.png)
+![Laplace 算子与 Hessian 行列式量级对比](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250914180450797.png)
 
 > **图3**：标量势 $\psi$ 的 Laplace 算子（左）与 Hessian 行列式（右）量级对比。Laplacian 主导，Hessian 行列式相对较小。
 

@@ -39,6 +39,6 @@ $$
 
 
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251204204913972.png)
+![闭合环路上的参数线不匹配](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251204204913972.png)
 
-![](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251204204942930.png)
+![调和修正得到全局可积的场](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20251204204942930.png)
