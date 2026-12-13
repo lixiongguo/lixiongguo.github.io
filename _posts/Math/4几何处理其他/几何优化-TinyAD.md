@@ -14,8 +14,6 @@ mathjax: true
 
 TinyAD 的立场很直接：对几何处理里典型的**按元素（per-element）**能量，**编译期前向模式**二阶 AD 往往比反向模式 tape、图着色或符号求导都更灵活、更快。本文重点说明其**自动微分在实现层面如何工作**。
 
----
-
 ## 1. 问题形态：为何选前向模式？
 
 总能量常为部分可分离和：
@@ -36,8 +34,6 @@ $$
 渐近上反向对 $n$ 更优，但当 $k$ 很小时常数因子主导。论文图 4：对 $\lVert x\rVert _2$（$x\in\mathbb{R}^k$）求梯度+Hessian，$k=6$ 时 TinyAD 比 ADOL-C 快约 **73 倍**；31.9 万三角面的参数化中，单线程前向也显著快于反向 tape（图 7）。
 
 **核心设计**：不在全局 $n$ 维上做 AD，而在每个元素的 $k$ 维子问题上用 `TinyAD::Double<k>` 前向传播 $(v,\mathbf{g},\mathbf{H})$，再散射到全局稀疏 $\mathbf{g},\mathbf{H}$。
-
----
 
 ## 2. 实现总览：无 tape 的编译期前向 AD
 
@@ -61,8 +57,6 @@ $$
 | 优化 | 导数表达式编译期已知 → 内联 + Eigen SIMD | 运行时解释 tape |
 
 概念上接近 Mitsuba 渲染器中的前向 AD [Jakob 2010]，但 TinyAD 额外提供网格稀疏装配接口，并完整实现二阶规则。
-
----
 
 ## 3. 活跃标量 `Scalar<k>`：数据结构
 
@@ -107,8 +101,6 @@ Eigen::Vector3d y(2.0, 3.0, 5.0);                            // 被动向量
 | `Scalar<k, float>` | 单精度 |
 | `Scalar<k, double, false>` | **仅梯度**，省掉 $\mathbf{H}$ 存储与运算 |
 | `Scalar<Eigen::Dynamic, double>` | 运行时 $k$，灵活但慢 |
-
----
 
 ## 4. 导数传播：运算符如何实现
 
@@ -219,8 +211,6 @@ Eigen::Matrix3d H = angle.Hess;
 
 便于调试能量中某一项的局部曲率。
 
----
-
 ## 5. 与 Eigen 的集成：矩阵运算如何微分
 
 `Scalar<k>` 可作为 `Eigen::Matrix<Scalar<k>, ...>` 的标量类型。矩阵乘、行列式、逆、归一化等**不**有单独的“矩阵 AD 引擎”，而是在 Eigen 表达式模板展开后，对每个标量分量调用上述规则。
@@ -236,8 +226,6 @@ return A * (J.squaredNorm() + J.inverse().squaredNorm());
 
 被动与活跃可混用：`Eigen::Matrix2d`（rest shape）与 `Eigen::Matrix2<T>`（含活跃坐标）相乘时，被动侧导数为零，仅传播活跃侧的 $(v,\mathbf{g},\mathbf{H})$。
 
----
-
 ## 6. 控制流：为何前向模式“免费”支持分支
 
 反向模式在 $x$ 依赖分支时，计算图结构随 $x$ 变化，必须 retape 或只微分当前分支。前向模式**不保存图**，只保存当前 $x$ 下的导数**数值**：
@@ -251,8 +239,6 @@ if (M.determinant() <= 0.0)
 论文图 6 的更强例子：先根据当前多边形顶点 $x$ 做**最优三角剖分**，再对剖分后的三角形求畸变——剖分逻辑可用普通 `if/for`，AD 只沿**实际执行路径**传播。
 
 线搜索阶段用 `func.eval(x)`（`T=double`），牛顿步用 `eval_with_derivatives`（`T=Double<k>`），同一 lambda 模板实例化两次，避免每步线搜索都做 AD。
-
----
 
 ## 7. 稀疏装配：`ScalarFunction` 的实现逻辑
 
@@ -324,8 +310,6 @@ $$
 
 残差 $ \mathbf{r}(\mathbf{x})\in\mathbb{R}^m$、Gauss–Newton 所需 Jacobian $\mathbf{J}=\partial\mathbf{r}/\partial\mathbf{x}$：每个元素返回一段残差，装配逻辑与标量情形类似，用于 PolyVector 等（论文图 9）。
 
----
-
 ## 8. API 两层接口（用法摘要）
 
 ### 8.1 稠密小问题
@@ -350,8 +334,6 @@ Eigen::VectorXd d = TinyAD::newton_direction(g, H_proj);
 x = TinyAD::line_search(x, d, f, g, func);
 ```
 
----
-
 ## 9. 典型工作流：投影 Newton
 
 ```
@@ -365,8 +347,6 @@ x ← Tutte 初值
 
 对称 Dirichlet 面能量：$A(\lVert J\rVert _F^2+\lVert J^{-1}\rVert _F^2)$；翻转分支 `det≤0 → ∞` 见论文图 2 完整 listing。
 
----
-
 ## 10. 复杂度与性能要点
 
 | 环节 | 量级 |
@@ -377,8 +357,6 @@ x ← Tutte 初值
 | 编译 | 模板内联导致编译单元较大；运行时无 tape 开销 |
 
 优化来源：**编译期**已知全部导数表达式 → C++ 内联 + Eigen 固定尺寸 `Matrix<double,k,k>` 向量化。
-
----
 
 ## 11. 与其他 AD / 本博客笔记
 
@@ -399,8 +377,6 @@ x ← Tutte 初值
 
 **何时不用 TinyAD**：单元素 $k$ 很大、仅需一阶且 $n$ 极大时，反向或解析雅可比可能更合适。
 
----
-
 ## 12. 构建
 
 ```bash
@@ -410,8 +386,6 @@ git clone https://github.com/patr-schm/TinyAD.git
 
 要求 C++17、Eigen3。MIT 许可。
 
----
-
 ## 13. 小结
 
 1. **`Scalar<k>`**：每个标量携带 $(v,\mathbf{g},\mathbf{H})$，源节点 $(x_i,\mathbf{e}_i,\mathbf{0})$。
@@ -419,8 +393,6 @@ git clone https://github.com/patr-schm/TinyAD.git
 3. **无 tape**：控制流与 `double` 程序相同；线搜索用被动 `eval` 省 AD。
 4. **`ScalarFunction`**：用户 lambda 定义 stencil → 局部 $k$ 维 AD → $I_j^\top \mathbf{H}_j I_j$ 散射；可选 per-element PSD 投影。
 5. **定位**：不为全局 $n$ 做 AD，而为网格上大量**微小** $k$ 维子问题做 AD——这与部分可分离结构 (1) 精确匹配。
-
----
 
 ## 参考文献
 

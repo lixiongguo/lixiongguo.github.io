@@ -26,8 +26,6 @@ $$\min_v \int_0^1 \mathbb{E}\bigl[\|(X_1 - X_0) - v(X_t, t)\|^2\bigr] \, dt, \qu
 
 > 在图像生成和翻译任务上，rectified flow 产生了几乎直线的流，即使仅用单步 Euler 离散化也能给出高质量结果。
 
----
-
 ## 2. 作为传输映射问题
 
 ### 2.1 传输问题
@@ -74,4 +72,3 @@ $$T: \mathbb{R}^d \to \mathbb{R}^d, \quad Z_1 = T(Z_0) \sim \pi_1 \;\text{when}\
 $$
 v^*(z, t) = \mathbb{E}[\dot{X}_t \,|\, X_t = z], \quad \min_v \int_0^1 \mathbb{E}\bigl[\|\dot{X}_t - v(X_t, t)\|^2\bigr] \, dt
 $$
-

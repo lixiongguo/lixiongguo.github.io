@@ -14,8 +14,6 @@ Vaxman、Müller、Weber 在 SIGGRAPH 2015 发表 [*Conformal Mesh Deformations 
 
 与 `Mobius Registration`（球面参数化对齐）不同，本文处理的是**嵌入空间 $\mathbb{R}^2/\mathbb{R}^3$ 中的网格形变**，且在圆网格上**内禀保持共圆性**（concyclity），而非事后投影。
 
----
-
 ## 动机：多种"离散共形"如何统一？
 
 连续曲面共形映射保角、局部相似，利于保留纹理与细节（图 2：同约束下共形形变比非共形更少剪切）。但离散情形存在多套定义：
@@ -28,8 +26,6 @@ Vaxman、Müller、Weber 在 SIGGRAPH 2015 发表 [*Conformal Mesh Deformations 
 | **Spin transformations** (Crane et al. 2011) | 共形形变 | 无法施加位置约束 |
 
 本文用 **PCM（piecewise-compatible Möbius）** 参数化，把圆模式与度量共形归结为**角变量**上的模/辐角条件，并支持手柄约束下的 Gauss–Newton 优化。
-
----
 
 ## 复平面：单面 Möbius 与角倒数
 
@@ -57,8 +53,6 @@ $$
 - $|X_{f,i}X_{f,k}|$ 为边缩放，$\arg(X_{f,i}X_{f,k})$ 为边旋转；
 - 单面内 $X$ 仅确定到**符号**（系数可乘 $-1$）。
 
----
-
 ## PCM：分片相容 Möbius 变换
 
 相邻面 $f,g$ 共享边 $ik$，各自 Möbius 映射在共享顶点上必须一致。**相容条件**：
@@ -70,8 +64,6 @@ $$
 满足 (2) 的角倒数集合称为 **可积（integrable）**，确定变形网格 $w$（差全局平移）。
 
 **PCM 变换**：每个面经某个 Möbius 变到像面；三角网格在 $\mathbb{C}$ 上任意形变都是 PCM（每面 3 顶点唯一确定 Möbius）。四边形等圆网格上 PCM 自然保持**共圆四边形**的 Möbius 等价类。
-
----
 
 ## 离散共形：交比与两个子类
 
@@ -104,8 +96,6 @@ $$
 
 **IAP** $\Leftrightarrow$ $X_{f,i}/X_{g,i}\in\mathbb{R}$（同相位）。MC 与 IAP 互补；**同时成立**时各角倒数相等，整体为**单个** Möbius 变换。
 
----
-
 ## 四元数：3D PCM
 
 顶点 $q\in\mathrm{Im}\,\mathbb{H}$，Möbius 变换
@@ -127,8 +117,6 @@ m(q_k)-m(q_i)=X_{f,i}\,q_{ik}\,X_{f,k}.
 $$
 
 四元数交比在 Möbius 下共轭而非不变，但 **MC**（$|X|$ 匹配）与 **IAP**（$X_{g,i}^{-1}X_{f,i}\in\mathbb{R}$）仍可用；3D 中 IAP 过强，论文**主要用 MC / AMAP**。
-
----
 
 ## 编辑：AMAP 与反演加权
 
@@ -159,8 +147,6 @@ $$
 
 多边形圆网格：每面角变量默认**单面 Möbius**，面内交比自动保持。
 
----
-
 ## 插值：Möbius 误差 $\Gamma$
 
 两对应网格 $M_0,M_1$（$t=0,1$），先提取 $M_0\to M_1$ 的角倒数 $X$，对内边定义
@@ -179,8 +165,6 @@ $\Gamma_{ik}=1$ 表示两边为同一 Möbius；$|\Gamma|$、$\arg\Gamma$ 分别
 4. 重建中间网格 $M_0^{(t)}$，再乘**全局** Möbius 对齐（2D：$2\times 2$ 矩阵幂；3D：球面 pencil + 单位球上三角对齐）。
 
 **性质**：$\prod_{k\in\mathcal{N}(i)}\Gamma_{ik}=1$ 在幂 $t$ 下保持；MC 有界插值加约束 $|c_g q_i+d_g|^2|\Gamma|^2=|c_f q_i+d_f|^2$。
-
----
 
 ## 优化器
 
@@ -270,8 +254,6 @@ $$
   2) README 又说明核心算法在 `libhedra` 的 traits + `LMSolver`（Levenberg-Marquadt）中；  
   3) `libhedra` 内也确实包含 `CeresQuatDeformSolver.h` / `CeresMRSolver.h` 等 Ceres 求解器实现。  
   因此更准确的表述是：**官方代码栈包含并使用 Ceres，同时也使用 libhedra 自身的 LM/GN 风格求解器，不是“只用 Ceres”这一种路径。**
-
----
 
 ## 参考文献
 

@@ -1171,7 +1171,7 @@ def render_toc(chapters, chapter_files, book_title: str) -> tuple[str, int]:
             continue
         heading = re.sub(r"^(\d+)\.\s*", r"\1. ", Path(folder).name)
         lines += [f"## {heading}", "", "| 日期 | 文章 |", "|:---|:---|", *rows, ""]
-    lines += ["---", ""]
+    lines += [""]
     if undated:
         lines.append(
             f"> 共 **{total}** 篇带日期前缀的文章，另有 {undated} 篇无日期前缀（草稿，未计入）。"

@@ -12,8 +12,6 @@ mathjax: true
 
 **Hindsight Experience Replay（HER，后见经验回放）** 解决**多目标、稀疏奖励**机器人任务中样本效率极低的问题。核心想法极其朴素：**一次没到达原定目标 $g$ 的轨迹，仍可作为「到达实际达成目标 $g'$」的成功经验**，经目标重标记（goal relabeling）后写入 replay buffer，与 off-policy 算法（DDPG 等）结合即可大幅加速学习。
 
----
-
 ## 1. 问题：稀疏奖励下的样本浪费
 
 考虑机械臂推物块：状态 $s$ 含机械臂与物块位姿，**目标** $g$ 为物块应到达的 3D 坐标。奖励常为
@@ -29,8 +27,6 @@ $$
 其中 $f(s')$ 为**实际达成状态**（achieved goal，如物块位置），$s'$ 为执行 $a$ 后的状态。智能体随机探索时，**几乎永远碰不到** $+1$（或 $0$）——整条 episode 的 transition $(s_t,a_t,r_t,s_{t+1},g)$ 奖励全是 $-1$，对 $Q$ 或策略梯度**几乎不提供有用信号**，经验被白白丢弃。
 
 人工 reward shaping 可缓解，但需领域知识且易 reward hacking（见稀疏奖励一文 PBRS 讨论）。HER 走另一条路：**不改环境奖励定义，改「这条经验算在哪个目标下」**。
-
----
 
 ## 2. 目标条件 MDP（Goal-Conditioned MDP）
 
@@ -53,8 +49,6 @@ $$
 
 同一网络处理**不同目标**——学的是「在状态 $s$ 下为实现 $g$ 该做什么」，而非单一固定任务。
 
----
-
 ## 3. HER 核心思想
 
 Episode 按原始目标 $g$  rollout，得到轨迹
@@ -74,8 +68,6 @@ $$
 HER 将额外样本 $(s_t,a_t,r'_t,s_{t+1},g')$ 写入 replay buffer。**失败轨迹变成其他目标下的成功/近成功数据**，极大增加有效监督密度。
 
 > **比喻**：射箭脱靶，但靶纸上箭簇位置明确——把「那一簇」当作新靶心，这次射击就是满分练习。
-
----
 
 ## 4. 算法：与 DDPG 的结合
 
@@ -109,8 +101,6 @@ HER 是 **replay 层面的数据增强**，不替换底层 RL 算法。论文用
 
 **超参**：每步 transition 额外 $k$ 个 HER 目标（论文常 $k=4$）；与 **future** 策略联用效果最好。
 
----
-
 ## 5. 四种目标采样策略 $h$
 
 给定 episode 中时刻 $t$ 的 transition，如何选 $\tilde{g}$？
@@ -124,8 +114,6 @@ HER 是 **replay 层面的数据增强**，不替换底层 RL 算法。论文用
 
 **future 为何更好？** 从 $t$ 的**未来**状态取目标，保证 $\tilde{g}$ 是「从 $s_t$ 出发确实有机会到达」的达成量，且 $r'_t = R(f(s_{t+1}),\tilde{g})$ 常为非平凡信号（既非全成功也非全失败），利于 $Q$ 学习中间动态。final 只用终点，信号较粗；random 目标可能与当前轨迹无关，相关性弱。
 
----
-
 ## 6. 为何有效？（直觉与理论侧面）
 
 **样本效率**：稀疏奖励下成功 transition 概率 $\propto \epsilon^{\text{步数}}$；HER 把每条轨迹扩展为 $O(kT)$ 条带**多样目标**的样本，其中大量在对应 $\tilde{g}$ 下具有**非零、一致**的奖励结构。
@@ -135,8 +123,6 @@ HER 是 **replay 层面的数据增强**，不替换底层 RL 算法。论文用
 **Off-policy 必要性**：重标记样本的 $(s,a)$ 由**旧策略**产生，须用 replay + 离策略校正（DDPG 的 target network、SAC 的熵正则等）。on-policy（PPO）不能原样复用 buffer 中旧轨迹的 relabeled 目标，需改造（如事后用新策略重估 advantage）。
 
 **不保证最优的局限**：HER 教的是「到达各种曾出现过的 $g'$」，不直接优化**原定** $g$ 的成功率；实践中与原始 $(s,a,r,s',g)$ 混训，二者兼顾。
-
----
 
 ## 7. 论文实验要点
 
@@ -149,8 +135,6 @@ OpenAI 多指机械臂 **Fetch** 与 **Shadow Hand** 套件（MuJoCo + Gym）：
 | HandReach / 操作 | 高维灵巧手 | 极难 | 显著改善 |
 
 关键结论：**在稀疏奖励、多目标机器人任务上，HER 是从完全失败到可解的分水岭**；稠密奖励或极简单任务上增益较小。
-
----
 
 ## 8. 实现要点
 
@@ -177,8 +161,6 @@ def relabel_reward(achieved_goal, desired_goal, sparse=True):
     return -np.linalg.norm(achieved_goal - desired_goal)
 ```
 
----
-
 ## 9. 适用条件与局限
 
 **适合**：目标空间 $\mathcal{G}$ 与 $f(s)$ 可明确定义；多目标/参数化目标（不同 $g$ 即不同任务）；稀疏或稠密 $R(f,g)$ 均可；连续控制 + off-policy。
@@ -186,8 +168,6 @@ def relabel_reward(achieved_goal, desired_goal, sparse=True):
 **不适合或需改造**：单一固定目标、无法从状态提取 achieved goal；纯离散成功/失败且无几何中间量；on-policy 为主且不愿引入 off-policy 修正；目标与行为因果链过长且 $f(s)$ 不反映中间进展。
 
 **后续工作（了解即可）**：**Curriculum HER**、**CEM-HER**、与 **demonstration** 结合、**Goal GAN** 自动生成课程目标等，均在 HER「重标记失败经验」框架上扩展。
-
----
 
 ## 10. 小结
 
@@ -200,8 +180,6 @@ def relabel_reward(achieved_goal, desired_goal, sparse=True):
 | **算法** | Replay 增强 + DDPG/TD3/SAC |
 
 HER 的价值在于：**不修改环境、不手工 shaping，仅改变经验如何入库**，就把大量「废数据」变成稠密的多任务监督——这是后见之明在 RL 里最成功的应用之一。
-
----
 
 ## 参考文献
 

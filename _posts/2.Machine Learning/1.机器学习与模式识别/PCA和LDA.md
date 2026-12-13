@@ -10,8 +10,6 @@ mathjax: true
 
 **阅读路线**：§1 PCA（含 §1.6 **数值求解：SVD**）→ §2 LDA → §3 核 PCA → §4 对比 → §5 Eigenfaces。
 
----
-
 ## 符号约定
 
 | 符号 | 含义 |
@@ -24,8 +22,6 @@ mathjax: true
 | $\bar{x}_k$ | 第 $k$ 类均值 |
 | $X \in \mathbb{R}^{d\times n}$ | 数据矩阵，列 $x_i$ 已中心化 |
 | $W \in \mathbb{R}^{d\times m}$ | 投影矩阵（$m$ 维子空间） |
-
----
 
 ## 1. 主成分分析（PCA）
 
@@ -291,8 +287,6 @@ flowchart TB
 
 核 PCA 解的是 $\tilde{K}\alpha=n\lambda\alpha$（§3），属于**对称矩阵特征分解**，用 `eigh` 即可（$n\times n$，$n$ 为样本数）。若 $n$ 极大，同样可用截断特征分解 / Lanczos，**不能**对核矩阵直接做 SVD 替代，但数学上仍是对称正定阵的谱分解问题。
 
----
-
 ## 2. 线性判别分析（LDA）
 
 ### 2.1 问题：有监督降维
@@ -370,8 +364,6 @@ $$
 4. 投影 $z_i=W^\top x_i$（是否中心化各类等价，常用原 $x_i$ 或 $\tilde{x}_i$ 一致即可）。
 
 **与 PCA 对比**：LDA 用标签，最多 $c-1$ 维；PCA 无标签，最多 $d$ 维（实际取 $m\ll d$）。
-
----
 
 ## 3. 核 PCA（Kernel PCA）
 
@@ -465,8 +457,6 @@ $$
 
 **与核 LDA**：核 LDA 将 Fisher 准则搬到特征空间，同样只依赖核矩阵；思路与核 PCA 平行，但利用类标签。
 
----
-
 ## 4. PCA、LDA 与核 PCA 对比
 
 | 方法 | 监督 | 目标 | 最大维数 | 非线性 |
@@ -492,8 +482,6 @@ flowchart LR
 - 无标签、探索结构、去相关 → **PCA**；
 - 有标签、分类前降维 → **LDA**（常与 PCA 串联：先 PCA 去噪再 LDA）；
 - 流形弯曲、聚类/可视化 → **核 PCA**（注意 $\sigma$ 与 $m$ 的选取）。
-
----
 
 ## 5. 应用：Eigenfaces 中的 PCA 与 SVM
 
@@ -627,8 +615,6 @@ $$
 | §2 LDA | Fisherfaces 替代 PCA 作特征提取 |
 | §3 核 PCA | 非线性 Eigenface（较少用）；核 SVM 更常加在 $z$ 空间 |
 | SVM | 在 $m$ 维系数上最大化类间间隔 |
-
----
 
 ## 参考文献
 

@@ -240,8 +240,6 @@ $$
 
 （三角不等式直接推出）。Kantorovich-Rubinstein 对偶正是把一般对偶化简为单个 1-Lipschitz 函数 $f = -\psi^c$ 的情形——这也是 WGAN 中 critic 必须满足 Lipschitz 约束的来源。
 
----
-
 ## WGAN 与最优传输
 
 WGAN（Arjovsky et al. 2017）是 Kantorovich 对偶在机器学习中最为人熟知的应用。原始 GAN 用 JS 散度度量分布距离，但两分布支撑不交时 JS 散度为常数 $\log 2$，梯度消失导致训练崩溃。WGAN 用 **Wasserstein-1 距离**替代 JS 散度：

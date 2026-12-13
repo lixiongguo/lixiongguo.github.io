@@ -6,8 +6,6 @@ categories: [DiffusionModel]
 ---
 > 本文介绍 Score Matching（得分匹配，Song & Ermon 2019），它是 DDPM 和扩散模型背后的核心数学框架——通过学习数据分布的得分函数（score function）来实现生成。建议先阅读前两篇 DDPM 和 DDIM。
 
----
-
 ## 1. 什么是得分函数
 
 ### 1.1 定义
@@ -62,8 +60,6 @@ $$
 
 这正是 DDPM 中预测噪声 $\epsilon_\theta(x_t, t)$ 等价于预测得分函数的原因。
 
----
-
 
 
 ### 3.2 Langevin 动力学采样
@@ -90,4 +86,3 @@ $$
 $$
 
 即 DDPM 的噪声预测网络 $\epsilon_\theta$ 实际上等价于缩放的得分网络。三种框架本质相同，只是参数化形式不同。
-

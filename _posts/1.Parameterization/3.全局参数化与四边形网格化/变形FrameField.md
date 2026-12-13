@@ -23,8 +23,6 @@ mathjax: true
 | 拓扑 | 显式处理奇异点、matching | 变形后借用标准 MIQ |
 | 输出 | 无缝参数化 / 规则 quad | 服从设计场的各向异性 quad |
 
----
-
 ## 1. 方法总览（Figure 1）
 
 ![变形 Frame Field 的五步流程](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250923104719017.png)
@@ -43,8 +41,6 @@ mathjax: true
 
 最终网格**不追求最规则**，而追求**最服从用户给定的方向与尺寸设计**。
 
----
-
 ## 2. 为何从 frame field 出发
 
 **Cross field** 与四边形局部结构天然对应（两组正交、四重对称方向），但设计意图往往是更一般的方向框架：
@@ -56,8 +52,6 @@ mathjax: true
 这类结构用 **frame field** 表达更自然，却不能直接用于标准 quad meshing。
 
 关键洞见（Lemma 3.1）：任意 frame 可唯一分解为 **cross + SPD 线性映射**——不是丢掉 frame，而是把它解释为"某个 cross 经局部变形后的像"。于是问题变为：**找一个几何变形，使该 frame 在新几何里成为 cross field**。
-
----
 
 ## 3. Frame 与 Cross 的对应关系（Lemma 3.1）
 
@@ -92,8 +86,6 @@ $$
 
 每个三角形基 $\mathbf{B}_t$ 不同，且除特殊情形外无法全局选一致光滑基（hairy ball theorem）——比较相邻三角形上的 frame 必须先**换到同一参考系**。
 
----
-
 ## 4. 平滑 cross field 与换基（Figure 3 配图）
 
 <img src="https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20260701213147667.png" alt="image-20260701213147667" style="zoom:50%;" />
@@ -116,8 +108,6 @@ $$
 
 之后才能在同一参考系下比较 $\mathbf{x}_1$ 与 $\mathbf{x}_2$、$\mathbf{W}_1$ 与传输后的 $\mathbf{W}_2$，计算平滑能量。这与 [向量场介绍](../4.全局参数化与四边形网格化/2017-08-01-向量场介绍.md) 中 quarter-turn matching 的精神一致：先消除基底差异，再比较方向。
 
----
-
 ## 5. Frame field 插值（稀疏约束 → 稠密场）
 
 论文 Section 5，对应流程图阶段 ②。给定稀疏约束 $\hat{f}_1,\ldots,\hat{f}_k$（在三角形 $t_1,\ldots,t_k$ 上）：
@@ -134,8 +124,6 @@ $$
 其中 $\mathbf{w}_i \in \mathbb{R}^3$ 打包对称矩阵 $\mathbf{W}_i$ 的三个独立系数，$\mathcal{C}$ 为约束面集。**Lemma 5.1**：若所有约束 $\hat{\mathbf{W}}_j$ 为 SPD，则插值结果 $\mathbf{W}_i$ 仍为 SPD。
 
 Frame field 诱导的度量 $g_{\mathcal{F}} = \mathbf{W}^{-T}\mathbf{W}^{-1}$。变形的目标是让该度量在变形域中接近欧氏度量，等价于把 frame **扭成** cross。
-
----
 
 ## 6. 几何变形能量（Figure 5 / 式 (5)）
 
@@ -160,8 +148,6 @@ $$
 - **本文**：固定 frame 设计意图，**优化几何**，使 $\mathbf{J}_t \approx \mathbf{Q}_t \tilde{\mathbf{W}}_t^{-1}$。
 
 论文在 $\mathbb{R}^3$ 中做嵌入（而非 Nash 定理所需的高维嵌入），实践中足够将各向异性度量近似为欧氏度量。
-
----
 
 
 
@@ -189,8 +175,6 @@ $\mathbf{L}$ 为标准 cotan Laplacian；$t(i,j)$ 为半边 $(p_j-p_i)$ 左侧�
 
 **初始化**：$\mathbf{p}'$ 取原网格顶点；$\mathbf{Q}$ 取接近单位阵的小随机旋转（帮助零曲率区域避免坏局部极小）。变形中自交（如 Figure 1 耳朵）可接受，无需特殊处理。
 
----
-
 ## 8. Frame-field 对齐四边形化（Section 7）
 
 变形后 frame field **未必精确**为 cross field（问题过约束）。后续步骤：
@@ -203,8 +187,6 @@ $\mathbf{L}$ 为标准 cotan Laplacian；$t(i,j)$ 为半边 $(p_j-p_i)$ 左侧�
 **奇异点**：变形后 MIQ 可能出现新奇异点，对应原场上**密度过渡**所需拓扑（Figure 5 Cigar 例子：两端尺度比 10:1）。
 
 与 **Anisotropic MIQ** [Bommes et al. 2009] 对比：后者在 cross field 拓扑固定后用梯度缩放单元，**不能**为尺度突变引入新奇异点；本文通过先变形几何，把自适应细分问题转化为变形域上的均匀细分问题。
-
----
 
 ## 9. 与主流路线的对比
 

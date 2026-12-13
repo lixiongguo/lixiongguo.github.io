@@ -14,8 +14,6 @@ mathjax: true
 
 变形即映射 $f:\Omega \to \mathbb{R}^2$；**Jacobian** $J_f$ 描述局部线性近似，**畸变**度量映射质量。本文路线：在 **meshless** 光滑基（B-Spline、TPS、Gaussian）上，于**配准点（collocation points）**施加**凸约束**，再用连续性模把离散保证**传播到全域**——桥接 mesh 方法的可控性与 meshless 的光滑性。
 
----
-
 ## 1. 动机：mesh 与 meshless 的鸿沟
 
 用户拖动**手柄** $\{(\mathbf{p}_i,\mathbf{q}_i)\}$ 驱动区域 $\Omega\subset\mathbb{R}^2$ 的变形，要求：光滑、无 fold-over、畸变不超过阈值 $K$。常见路线各有短板：
@@ -26,8 +24,6 @@ mathjax: true
 | **Meshless**（B-Spline、TPS、Gaussian、MVC 等） | 构造上天然光滑 | 难避免折叠，难控制畸变；MVC 等仅在有限点证明单射 |
 
 本文目标：**meshless 的光滑基 + 可证明的全局单射与畸变界**。
-
----
 
 ## 2. 线性变形空间
 
@@ -53,8 +49,6 @@ $$
 | **Gaussian** | $\exp(-\lVert \mathbf{x}-\mathbf{x}_k\rVert ^2/(2s^2))$ | 形状感知（shape-aware）径向基 |
 
 论文 Table 1 给出各基 $\nabla\varphi$ 的**梯度连续性模** $\omega_{\nabla\varphi}(t)$（见 §5），用于全域传播分析。
-
----
 
 ## 3. 畸变度量：Jacobian 奇异值
 
@@ -108,8 +102,6 @@ $$
 $$
 
 等距界 (10) 即 $\lVert \mathbf{J}_S\rVert +\lVert \mathbf{J}_A\rVert \le K$ 且 $\lVert \mathbf{J}_S\rVert -\lVert \mathbf{J}_A\rVert \ge K^{-1}$；后者非凸，§7 用 **frame** 凸化。该分解也是 **Lemma 2**（附录 B）与 SOCP 约束 (21)–(28) 的基础。
-
----
 
 ## 4. 配准点、填充距离与连续性模
 
@@ -182,8 +174,6 @@ $$
 | 三次均匀 B-Spline | $\dfrac{4}{3\Delta^2}\,t$，$\Delta$ 为网格间距 |
 | TPS $\tfrac{1}{2}\lVert \mathbf{x}-\mathbf{x}_i\rVert ^2\log\lVert \mathbf{x}-\mathbf{x}_i\rVert ^2$ | $t\bigl(5.8 + 5|\log t|\bigr)$（局部，$\lVert \mathbf{x}-\mathbf{y}\rVert \lesssim 0.29$） |
 | Gaussian $\exp\!\bigl(-\lVert \mathbf{x}-\mathbf{x}_i\rVert ^2/(2s^2)\bigr)$ | $t/s^2$ |
-
----
 
 ## 5. 全局畸变界：Lemma 1 与三种策略
 
@@ -286,8 +276,6 @@ $$
 
 交互阶段用粗网格（如 $200\times 200$ 配准点）实时求解；用户满意后切换到策略 2，用 $3000$–$6000$ 点网格**证明**单射与畸变界（论文实验）。
 
----
-
 ## 6. 单射性：从配准点到全域
 
 **局部单射**：$\det J_f(\mathbf{x})>0$。因 $\sigma(\mathbf{x})>0 \Rightarrow \det J_f\ge 0$ 且 $\det J_f$ 连续，在连通域上符号不变；故**只需** $\sigma(\mathbf{x})>0$ 处处成立，并在每连通分量上**一点**验证 $\det J_f>0$。
@@ -295,8 +283,6 @@ $$
 **全局单射**（单连通 $\Omega$）：若 $f$ 局部单射且 $f|_{\partial\Omega}$ 单射，则 $f$ 在 $\Omega$ 上单射（proper map 论证）。
 
 由 (11)：当 $K^{-1}>\omega(h)$ 时，$\sigma(\mathbf{x})\ge K^{-1}-\omega(h)>0$，结合 (4) 在配准点成立 ⇒ **全域无 fold-over**。共形界 (13) 中 $\delta>\omega_{\text{co}}(h)$ 起同样作用。
-
----
 
 ## 7. 配准点上的凸约束与 SOCP（式 (18)–(28)）
 
@@ -422,8 +408,6 @@ $$
 这是**线性目标 + 二阶锥约束** → 与 §7 中畸变约束一起构成**同一个 SOCP**。交互时手柄过紧、畸变界 $K$ 过小会导致 (30) 与畸变锥冲突——软约束 (29) 允许 SOCP **始终可行**（手柄暂时"拖不动"），优于硬等式 $f(\mathbf{p}_\ell)=\mathbf{q}_\ell$。
 
 **硬约束变体**：若要求 $f(\mathbf{p}_\ell)=\mathbf{q}_\ell$ 精确成立，对线性基这是 $\mathbf{C}$ 上的**线性等式**（每个手柄 2 个方程），可与 SOCP 不等式约束联立；交互中更常用软能量 (29)。
-
----
 
 ## 8. 优化问题与 Active Set 算法
 
@@ -561,8 +545,6 @@ Return:
 
 与 §8.3 的关系：$Z'$ 是随畸变峰值动态变化的约束点集，$Z''$ 是防止快速拖拽时约束退化的常驻点集；两者并集进入同一个 SOCP。
 
----
-
 ## 9. 算例与对比
 
 ### 9.1 椭圆投影式子问题（与 KKT 笔记的联系）
@@ -578,8 +560,6 @@ Return:
 | **鸟图**（图 9） | meshless ARAP ± 畸变约束 | Photoshop ARAP 在手柄处尖点折叠；光滑基无约束仍 fold；加约束后双射 |
 | **圆盘**（图 10） | vs Schüller 2013、Lipman 2012 | 网格法保证单射但不够光滑；本文同样 $D_{\text{iso}}\le 5$ 且更光滑 |
 | **Shape-aware Gaussian**（图 11） | 40 个高斯、$K=3$ | vs Schüller：手柄处无尖点 |
-
----
 
 ## 10. 小结
 
@@ -600,8 +580,6 @@ Return:
 **局限**：基需已知 $\omega_{\nabla\varphi}$；非凸域可用欧氏距离版分析；3D 推广见 Lipman 后续工作（有界畸变调和映射、3D 单射映射等）。
 
 **相关笔记**：[MLS / 梯度域变形](几何变形.md)、[AKAP 平面变形](AKAF.md)、[AQP](../../1.Parameterization/2.几何优化方法/2018-01-03-加速二次代理-AQP.md)、[SLIM](../../1.Parameterization/2.几何优化方法/2018-01-02-可扩展局部单射映射-SLIM.md)、[TinyAD](几何优化-TinyAD.md)（可微能量原型）、[凸优化与 KKT](../6.附录-数值计算与最优化/2019-07-14-凸优化与KKT条件.md)。
-
----
 
 ## 参考文献
 

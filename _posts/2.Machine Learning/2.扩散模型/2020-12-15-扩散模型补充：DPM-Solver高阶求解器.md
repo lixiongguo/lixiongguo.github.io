@@ -14,8 +14,6 @@ mathjax: true
 
 ![image-20250701195952902](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250701195952902.png)
 
----
-
 ## 1. 前向扩散与噪声调度
 
 扩散模型定义前向过程 $\{x_t\}_{t \in [0,T]}$，对任意 $t \in [0,T]$，条件分布为
@@ -41,8 +39,6 @@ g^2(t) = \frac{d\sigma_t^2}{dt} - 2\frac{d\log\alpha_t}{dt}\sigma_t^2.
 $$
 
 离散 DDPM 中 $\alpha_t = \sqrt{\bar{\alpha}_t}$、$\sigma_t = \sqrt{1-\bar{\alpha}_t}$ 是 (2.1) 的特例。更一般的 $\alpha_t,\sigma_t$ 表述见 [EDM]({% post_url 2.Machine Learning/2.扩散模型/2020-12-01-扩散模型补充：EDM统一框架 %}).
-
----
 
 ## 2. 逆向过程与训练
 
@@ -85,8 +81,6 @@ $$
 
 一阶 SDE 离散化对应 DDPM 祖先采样，通常需数百至上千步 NFE。
 
----
-
 ## 3. 概率流 ODE
 
 ### 3.1 从 SDE 到 ODE
@@ -111,8 +105,6 @@ $$
 $$
 
 ODE 无随机项，可用更大步长。Song et al. 用通用 RK45 约 **60 NFE** 可达与 1000 步 SDE 相当的质量，但 **~10 步** 仍不足——DPM-Solver 填补这一空白。
-
----
 
 ## 4. 半线性结构与精确解
 
@@ -168,8 +160,6 @@ x_t = \frac{\alpha_t}{\alpha_s} x_s
 $$
 
 **关键**：逼近 $x_t$ 等价于逼近 $\hat{\epsilon}_\theta$ 在 $[\lambda_s, \lambda_t]$ 上的 **指数加权积分**——线性部分误差为零，属指数积分器（exponential integrator）经典问题。
-
----
 
 ## 5. DPM-Solver 数值方法
 
@@ -277,8 +267,6 @@ $$
 
 $k \ge 4$ 需更多中间点，本文仅实现至 3 阶。
 
----
-
 ## 6. 步长与离散模型
 
 ### 6.1 时间步调度
@@ -300,8 +288,6 @@ $$
 $$
 
 即可对离散预训练模型直接套用 DPM-Solver。
-
----
 
 ## 7. DDIM = DPM-Solver-1
 
@@ -328,8 +314,6 @@ DPM-Solver 将同一思想 **系统推广到 2/3 阶** 并给出收敛阶证明�
 
 对 (2.7) 直接做显式 Runge–Kutta：同样 NFE 下 FID 明显差于 DPM-Solver（CIFAR-10，12 NFE：RK2 16.40 vs DPM-Solver-2 5.28）。即使在 $\lambda$ 坐标下做 RK，仍不如显式利用半线性结构的 DPM-Solver。
 
----
-
 ## 8. 总结
 
 | 方法 | 阶数 | NFE/步 | 核心 |
@@ -341,8 +325,6 @@ DPM-Solver 将同一思想 **系统推广到 2/3 阶** 并给出收敛阶证明�
 | **DPM-Solver-3** | 3 | 3 | 两个中间点，~10 NFE 高质量 |
 
 **训练无关**（training-free）：直接用于已有 $\epsilon_\theta$，无需重训。后续 **DPM-Solver++** 等在此基础上进一步改进高阶组合与引导采样。
-
----
 
 ## 参考文献
 

@@ -37,8 +37,6 @@ $$
 
 **前置**：[最优传输介绍](2018-05-01-最优传输介绍.md)、[半离散 OT（凸几何）](2020-05-01-基于凸几何的半离散最优传输.md)。透镜侧应用见 [最优传输计算焦散透镜](2020-12-12-最优传输计算焦散透镜.md)。
 
----
-
 ## 1. 问题与可容许测度族（共同设定）
 
 $\mu$ 有密度 $\rho:\Omega\to\mathbb{R}_+$，$\int_\Omega \rho=1$。希望 $\nu\in\mathcal{M}$ 在 $W_2$ 意义下最接近 $\mu$，且 $\mathcal{M}$ 编码所需结构。
@@ -90,8 +88,6 @@ $$
 | 3D 打印 / 雕刻 | 连续喷嘴/激光轨迹 | Chen et al. 2017 |
 
 **曲线逼近**在 NPR、TSP art、线雕 3D 打印中常见，但以往多无显式优化表述；OTA 将 curvling 纳入 (5)。
-
----
 
 ## 2. Blue Noise through Optimal Transport（de Goes et al. 2012）
 
@@ -145,8 +141,6 @@ $$
 
 数值上交替执行：对 $W$ 做 Newton 投影到容量可行集；对 $X$ 做带线搜索的梯度下降。与经典 Lloyd / CVT 的对照见下一节。
 
----
-
 ### BNOT 与 Lloyd / CVT 的对比
 
 蓝噪声生成中大量迭代法依赖 **Voronoi 图 + Lloyd 松弛** [Lloyd 1982]：把站点移到各自 Voronoi 单元的密度重心，极小化量化 RMS（即经典 **CVT** 能量）[McCool & Fiume 1992; Du et al. 1999]。
@@ -164,8 +158,6 @@ BNOT 的关键一步（原文 §2.3）：在容量约束下极小化传输代价
 反复「$W$：Newton 投影到等容量」→「$X$：带线搜索的梯度步（可含一次 Lloyd 式重心移动）」→ 必要时对过规整邻域抖动。
 
 这与后文 OTA 的「$\psi$-step → $\mathbf{x}$-step」同构；
-
----
 
 ## 4. OTA：离散化与总算法框架（de Gournay et al. 2019）
 
@@ -247,8 +239,6 @@ x̂ ← x_{N_it},  ŵ ← w_{N_it}
 | $\mathbf{x}$ | 如何算 $\nabla_{\mathbf{x}}F$ 与度量 $\Sigma_k$？ |
 | $\Pi$ | 如何实现曲线空间投影？ |
 | 加速 | 多尺度、warm start 等 |
-
----
 
 ## 5. $\psi$-step：半离散最优传输
 
@@ -384,8 +374,6 @@ $$
 
 对笛卡尔网格，Laguerre 单元与网格交可解析求交，复杂度从 $O(n_{\text{pixels}})$ 降至约 $O(\sqrt{n_{\text{pixels}}})$，使 $10^5$ 级点集在分钟量级可行。这是 OTA 相对 ibnot（BNOT 实现）的主要加速来源之一。
 
----
-
 ## 6. $\mathbf{w}$-step 与 $\mathbf{x}$-step
 
 ### 6.1 最优权重
@@ -453,8 +441,6 @@ $$
 4. **拟 Newton**：$\Sigma_k$ 近似 $F$ 对 $\mathbf{x}$ 的 Hessian 对角 [Lebrat et al. / de Gournay et al. 2018]——$\Sigma_k$ 第 $i$ 对角元等于 $H_{\mathbf{x}\mathbf{x}}[F]$ 第 $i$ 行系数之和。
 
 保证收敛的保守选取：$s_k$ 满足 **Wolfe 条件**。鉴于上述性质，实践取 $s_k=1$，无需线搜索即收敛良好（附录 A 给出局部理论支撑）。
-
----
 
 
 

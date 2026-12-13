@@ -75,8 +75,6 @@ $$E_{\text{AMIPS}}(T) = \frac{|T|^{2/3}}{3} \sum_{i=1}^{3} \sigma_i + \frac{3}{\
 - 运行速度相对较慢
 - 有理数坐标的网格在转换为浮点坐标后**可能不再是有效的**
 
----
-
 ##### fTetWild：快速的鲁棒四面体网格生成
 
 **fTetWild**（Hu, Schneider, Wang et al., SIGGRAPH 2020）是 TetWild 的加速版本，在保持鲁棒性的同时大幅提升了速度。
@@ -138,8 +136,6 @@ fTetWild 新增了对多个输入网格直接执行布尔运算的能力：
 | `--max-its`     | 最大优化迭代次数               | 80     |
 | `--bg-mesh`     | 外部背景网格（局部尺寸控制）   | —      |
 
----
-
 ##### TriWild：鲁棒的二维约束三角剖分
 
 **TriWild**（Hu, Schneider, Gao et al., SIGGRAPH 2019）是 "In the Wild" 框架的二维版本，支持带有**曲线约束**的鲁棒三角剖分。
@@ -188,8 +184,6 @@ TriWild 支持两种输出模式：
 
 TriWild 解决了二维约束三角剖分中长期存在的一个问题——如何鲁棒地处理曲线约束。传统方法需要先将曲线离散为大量小线段（可能导致网格过密或约束丢失），而 TriWild 通过包络机制在精度和效率之间取得了良好的平衡。
 
----
-
 ##### Wild Meshing 家族的统一框架
 
 TetWild、fTetWild、TriWild 共同构成了 **"Wild Meshing"** 家族，其统一的核心理念是：
@@ -219,7 +213,5 @@ TetWild、fTetWild、TriWild 共同构成了 **"Wild Meshing"** 家族，其统�
 - Hu, Y., Zhou, Q., Gao, X., Jacobson, A., Zorin, D., & Panozzo, D. (2018). [Tetrahedral meshing in the wild](https://dl.acm.org/doi/10.1145/3197517.3201353). *ACM Trans. Graph.* (SIGGRAPH)
 - Hu, Y., Schneider, T., Wang, B., Zorin, D., & Panozzo, D. (2020). [Fast tetrahedral meshing in the wild](https://dl.acm.org/doi/10.1145/3386569.3392385). *ACM Trans. Graph.* (SIGGRAPH)
 - Hu, Y., Schneider, T., Gao, X., Zhou, Q., Jacobson, A., Zorin, D., & Panozzo, D. (2019). [TriWild: Robust triangulation with curve constraints](https://cs.nyu.edu/~yixinhu/triwild.pdf). *ACM Trans. Graph.* (SIGGRAPH)
-
----
 
 ### 三角网格的光顺与简化

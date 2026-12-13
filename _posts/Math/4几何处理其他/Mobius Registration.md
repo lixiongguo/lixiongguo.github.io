@@ -24,8 +24,6 @@ Baden、Crane、Kazhdan 在 SGP 2018 的 [*Möbius Registration*](https://www.cs
 
 开源实现：[mkazhdan/MoebiusRegistration](https://github.com/mkazhdan/MoebiusRegistration)（含 `SphereMap`、`MobiusCenter`、`MobiusAlign`）。
 
----
-
 ## 数学背景：反演与质心
 
 ### 球面反演
@@ -68,8 +66,6 @@ $$
 
 梯度 $\nabla_c E = J_\mu^{\mathsf T}\mu$。沿 $\nabla$ 下降**全局收敛**到唯一极小点：$J_\mu$ 满秩，且 $c\to\partial B^3$ 时 $E\to\frac{1}{2}(\int dA)^2$。这与 Springborn 的质心中心化、Bern–Eppstein 的拟凸规划等不同，但保证更简单、实现更轻。
 
----
-
 ## 算法 1：Möbius 中心化（离散）
 
 输入：三角网格球面参数化，顶点 $V\subset S^2$，三角形 $\mathcal{T}$，原曲面面积权 $A(\tau)$。
@@ -94,8 +90,6 @@ $$
 - 球面 orbifold 参数化：覆盖空间参数化后中心化，恢复对称性；
 - 降低 conformal surface flow 中的面积漂移。
 
----
-
 ## 算法 2：旋转对齐（两曲面配准）
 
 中心化后，两曲面球面参数化的共形因子 $\lambda_1,\lambda_2$ 在低阶上已对齐。剩余 **SO(3)** 自由度通过**最大化相关**确定：
@@ -114,13 +108,9 @@ $$
 
 Möbius 群**非紧**、**6 维**，无法直接套用紧群 FFT。先中心化将问题降到 **3 维旋转**，才可用成熟的 SO(3) 谐波分析（Kostelec–Rockmore 等）。
 
----
-
 ## 广义中心化（可选）
 
 将质心定义推广到函数空间 $\mathcal{F}\subset W^{1,2}(M)$：$\mu_0(\omega)$ 为体积形式 $\omega$ 在 $\mathcal{F}$ 上的 $L^2$ 投影。取 $\mathcal{F}$ 为**低阶球谐函数**时，中心化运动不再限于 Möbius，可在**角度畸变与面积畸变**之间折中（图 5：degree 1 仅反演，更高阶引入非共形修正）。
-
----
 
 ## 实验与鲁棒性
 
@@ -133,8 +123,6 @@ Möbius 群**非紧**、**6 维**，无法直接套用紧群 FFT。先中心化�
 
 **局限**：Möbius 变换**刚性**强——大非等距形变时只能作初始化，需后续非共形配准（如 ACAP、functional map 精化）。论文定位：**快速可靠的 initializer**，而非最终非刚性解。
 
----
-
 ## 工具链（MoebiusRegistration 仓库）
 
 | 可执行文件 | 功能 |
@@ -144,8 +132,6 @@ Möbius 群**非紧**、**6 维**，无法直接套用紧群 FFT。先中心化�
 | `MobiusAlign` | 两球面参数化旋转对齐，输出变换后源网格 |
 
 PLY 需含 `x,y,z`（原坐标）与 `px,py,pz`（球面参数位置）。
-
----
 
 ## 与其他方法对比
 
@@ -157,16 +143,12 @@ PLY 需含 `x,y,z`（原坐标）与 `px,py,pz`（球面参数位置）。
 | **Optimal Möbius Search** (Le16) | 圆盘拓扑，BnB 全局最优 Möbius |
 | **Mobius Voting** (Lipman–Funkhouser 09) | 基于投票的曲面对应 |
 
----
-
 ## 与博客其他章节的关系
 
 - **复平面代数**：见 `Complex_mobius_Transform`（$\mathbb{D}$ 自同构 ↔ 球面反演）。
 - **球面参数化算法**：CMCF [KSBC12]、离散调和映射 [GY03] 等产生输入 $f$。
 - **映射拓扑**：`surfaceHomologyInfercne` 处理更高 genus 的同调配准；本文仅限 genus-0 共形情形。
 - **全局参数化**：球面 orbifold [AKL17] 与中心化结合可强制对称性。
-
----
 
 ## 参考文献
 
