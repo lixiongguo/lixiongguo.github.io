@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -19,6 +20,12 @@ LogFn = Callable[[str], None]
 
 CHAPTER_NAMES = {
     '0.前言': '前言',
+    '1.基础方法的曲面展开': '第一章 基础方法的曲面展开',
+    '2.几何优化方法': '第二章 几何优化方法',
+    '3.全局参数化与四边形网格化': '第三章 全局参数化与四边形网格化',
+    '4.微分几何方法的曲面展开': '第四章 微分几何方法的曲面展开',
+    '5.最优传输方法': '第五章 最优传输方法',
+    '6.凸优化': '第六章 凸优化',
     '1.基础曲面展开方法': '第一章 基础曲面展开方法',
     '2.基础共形映射方法': '第二章 基础共形映射方法',
     '3.基于几何优化的方法': '第三章 基于几何优化的方法',
@@ -115,9 +122,17 @@ def download_all_images(
 def collect_files(posts_dir: Path) -> list[Path]:
     files: list[Path] = []
     for root, _dirs, filenames in os.walk(posts_dir):
+        root_path = Path(root)
+        if root_path == posts_dir:
+            continue
         for f in sorted(filenames):
-            if f.endswith('.md') and '暂存' not in f and '问题' not in f:
-                files.append(Path(root) / f)
+            if (
+                f.endswith('.md')
+                and '暂存' not in f
+                and '问题' not in f
+                and f != '目录.md'
+            ):
+                files.append(root_path / f)
     files.sort(key=lambda p: p.relative_to(posts_dir).parts)
     return files
 
@@ -132,7 +147,7 @@ def build_combined_md(
     files = collect_files(posts_dir)
     lines = [
         '---',
-        'title: 参数化算法：从理论到实现',
+        'title: 数字几何处理原理与算法',
         'author: "李雄国"',
         'documentclass: ctexart',
         'toc: true',
@@ -178,9 +193,12 @@ def build_combined_md(
 
 def run_pandoc_tectonic(md_file: Path, output: Path) -> None:
     ensure_toolchain_path()
+    engine = 'tectonic' if shutil.which('tectonic') else 'xelatex'
+    if not shutil.which(engine):
+        raise RuntimeError('未找到 tectonic 或 xelatex，请先安装 PDF 编译引擎')
     cmd = [
         'pandoc', str(md_file),
-        '--pdf-engine=tectonic',
+        f'--pdf-engine={engine}',
         '--from=markdown+tex_math_dollars+tex_math_single_backslash+raw_tex',
         '-V', 'colorlinks=true',
         '-V', 'linkcolor=blue',
@@ -205,7 +223,7 @@ def build_monograph_pdf(
     posts = posts_dir or default_posts_dir()
     work = work_dir or (root / 'build' / 'monograph')
     work.mkdir(parents=True, exist_ok=True)
-    out = output or (repo_root() / '参数化算法专著.pdf')
+    out = output or (repo_root() / '数字几何处理原理与算法.pdf')
     tmp_md = work / 'monograph_combined.md'
     img_dir = work / 'images'
 

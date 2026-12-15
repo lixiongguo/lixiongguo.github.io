@@ -22,14 +22,14 @@ from packpdf.monograph import build_monograph_pdf, default_posts_dir, repo_root
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='构建参数化算法整本专著 PDF')
+    parser = argparse.ArgumentParser(description='构建数字几何处理原理与算法整本专著 PDF')
     parser.add_argument('--no-img', action='store_true', help='不含图片，快速生成')
     parser.add_argument('-o', '--output', help='输出 PDF 路径')
     parser.add_argument('--posts-dir', help='文章根目录（默认 _posts/1.Parameterization）')
     args = parser.parse_args()
 
     posts = Path(args.posts_dir) if args.posts_dir else default_posts_dir()
-    output = Path(args.output) if args.output else repo_root() / '参数化算法专著.pdf'
+    output = Path(args.output) if args.output else repo_root() / '数字几何处理原理与算法.pdf'
 
     if not posts.is_dir():
         print(f'[错误] 目录不存在: {posts}', file=sys.stderr)

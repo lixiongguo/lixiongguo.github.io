@@ -270,19 +270,27 @@ def _compile_merged_md(
     work: str,
     merged_count: int,
     on_log: LogFn | None,
+    *,
+    toc: bool = True,
 ) -> MergeResult:
     output_pdf = os.path.abspath(output_pdf)
     tex_path = os.path.join(work, 'merged.tex')
+    cmd = [
+        'pandoc', md_path, '-o', tex_path,
+        '--standalone',
+    ]
+    if toc:
+        cmd += ['--toc', '--toc-depth=1']
+    if title.strip():
+        cmd += ['-V', f'title={title}']
+    cmd += [
+        '-f', 'markdown+tex_math_dollars+raw_tex',
+        '-V', f'mainfont={_cjk_font()}',
+        '-V', f'CJKmainfont={_cjk_font()}',
+        '-V', 'geometry=margin=2.5cm',
+    ]
     r = subprocess.run(
-        [
-            'pandoc', md_path, '-o', tex_path,
-            '--standalone', '--toc', '--toc-depth=1',
-            '-f', 'markdown+tex_math_dollars+raw_tex',
-            '-V', f'mainfont={_cjk_font()}',
-            '-V', f'title={title}',
-            '-V', f'CJKmainfont={_cjk_font()}',
-            '-V', 'geometry=margin=2.5cm',
-        ],
+        cmd,
         capture_output=True,
         text=True,
         encoding='utf-8',
@@ -378,6 +386,7 @@ def merge_chapters_to_pdf(
     work_dir: str | None = None,
     extra_path: list[str] | None = None,
     on_log: LogFn | None = None,
+    toc: bool = True,
 ) -> MergeResult:
     """将多个章节目录合并编译为一个 PDF。chapters: [(folder_path, chapter_label), ...]"""
     output_pdf = os.path.abspath(output_pdf)
@@ -398,7 +407,7 @@ def merge_chapters_to_pdf(
     os.makedirs(dl_dir, exist_ok=True)
 
     multi = len(chapters) > 1
-    merged = f'# {title}\n\n'
+    merged = f'# {title}\n\n' if title.strip() else ''
     total_files = 0
 
     for folder, chapter_label in chapters:
@@ -427,7 +436,7 @@ def merge_chapters_to_pdf(
         fh.write(merged)
     _log(f'合并: {len(chapters)} 章 / {total_files} 篇, {len(merged)} 字符', on_log)
 
-    return _compile_merged_md(md_path, output_pdf, title, work, total_files, on_log)
+    return _compile_merged_md(md_path, output_pdf, title, work, total_files, on_log, toc=toc)
 
 
 def merge_to_pdf(
@@ -439,6 +448,7 @@ def merge_to_pdf(
     work_dir: str | None = None,
     extra_path: list[str] | None = None,
     on_log: LogFn | None = None,
+    toc: bool = True,
 ) -> MergeResult:
     """将 folder 内 .md 文件合并并编译为 PDF。"""
     folder = os.path.abspath(folder)
@@ -456,4 +466,5 @@ def merge_to_pdf(
         work_dir=work_dir,
         extra_path=extra_path,
         on_log=on_log,
+        toc=toc,
     )

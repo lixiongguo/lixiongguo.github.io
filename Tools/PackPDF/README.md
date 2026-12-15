@@ -52,9 +52,10 @@ cd Tools/PackPDF
 
 # 单章/目录打包（xelatex）
 python merge_pdf.py "<md目录>" "<输出.pdf>" "文档标题" --single-chapter
+python merge_pdf.py "<md目录>" "<输出.pdf>" "" --single-chapter --no-toc  # 不要封面标题和目录（适合单页/信件/简历）
 python merge_pdf.py --check-deps
 
-# 整本专著（tectonic，默认输出到仓库根目录 参数化算法专著.pdf）
+# 整本专著（tectonic，缺失时回退 xelatex，默认输出到仓库根目录 数字几何处理原理与算法.pdf）
 python build_monograph.py
 python build_monograph.py --no-img
 python build_monograph.py -o my_book.pdf

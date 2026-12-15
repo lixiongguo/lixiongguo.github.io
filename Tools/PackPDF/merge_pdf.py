@@ -21,6 +21,7 @@ def main() -> int:
     parser.add_argument('output', nargs='?', help='输出 PDF 路径')
     parser.add_argument('title', nargs='?', default='合集', help='文档标题')
     parser.add_argument('--single-chapter', action='store_true', help='单章模式')
+    parser.add_argument('--no-toc', action='store_true', help='不生成目录（title 传 "" 可同时去掉封面标题）')
     parser.add_argument('--check-deps', action='store_true', help='仅检测依赖')
     args = parser.parse_args()
 
@@ -38,6 +39,7 @@ def main() -> int:
         args.output,
         args.title,
         single_chapter=args.single_chapter,
+        toc=not args.no_toc,
     )
     if not result.success:
         print(result.error, file=sys.stderr)
