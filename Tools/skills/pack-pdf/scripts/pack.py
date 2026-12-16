@@ -959,12 +959,12 @@ def install_chapter_breaks(core, enabled: bool = True) -> None:
 
     original = core._compile_merged_md
 
-    def wrapped(md_path, output_pdf, title, work, merged_count, on_log=None):
+    def wrapped(md_path, output_pdf, title, work, merged_count, on_log=None, *args, **kwargs):
         try:
             with open(md_path, encoding="utf-8") as fh:
                 lines = fh.read().split("\n")
         except OSError:
-            return original(md_path, output_pdf, title, work, merged_count, on_log)
+            return original(md_path, output_pdf, title, work, merged_count, on_log, *args, **kwargs)
 
         out: list[str] = []
         in_fence = False
@@ -998,7 +998,7 @@ def install_chapter_breaks(core, enabled: bool = True) -> None:
                 fh.write("\n".join(out))
         except OSError:
             pass
-        return original(md_path, output_pdf, title, work, merged_count, on_log)
+        return original(md_path, output_pdf, title, work, merged_count, on_log, *args, **kwargs)
 
     core._compile_merged_md = wrapped
 
