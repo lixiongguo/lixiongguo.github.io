@@ -47,6 +47,7 @@ CPUPathTracing/Models/
 AccessKey.csv
 
 *.pyc
+__pycache__/
 
 # 求职投递的待发材料（PDF 体积大，暂不入库）
 待发/
