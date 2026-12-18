@@ -151,18 +151,35 @@ def _wrap_cjk(s: str) -> str:
     return CJK_RE.sub(lambda m: r'\text{' + m.group(1) + '}', s)
 
 
+def _html_img_to_md(m: re.Match[str]) -> str:
+    tag = m.group(0)
+    src_m = re.search(r'''src\s*=\s*(?:"([^"]*)"|'([^']*)')''', tag, re.I)
+    if not src_m:
+        return ''
+    src = src_m.group(1) if src_m.group(1) is not None else src_m.group(2)
+    alt_m = re.search(r'''alt\s*=\s*(?:"([^"]*)"|'([^']*)')''', tag, re.I)
+    alt = ''
+    if alt_m:
+        alt = alt_m.group(1) if alt_m.group(1) is not None else alt_m.group(2)
+    return f'![{alt}]({src})'
+
+
 def _preprocess_md(text: str, base_dir: str, dl_dir: str, on_log: LogFn | None) -> str:
     text = text.replace('{% raw %}', '').replace('{% endraw %}', '').replace('<!--more-->', '')
-    text = re.sub(r'<img[^>]*/?>', '', text)
+    text = re.sub(r'<img\b[^>]*>', _html_img_to_md, text, flags=re.I | re.S)
 
     def _resolve_img(m: re.Match[str]) -> str:
         alt, path = m.group(1), m.group(2)
         if path.startswith('http'):
             local = _download(path, dl_dir, on_log)
             return f'![{alt}]({local})' if local and os.path.exists(local) else ''
+        rel = path.replace('\\', '/').lstrip('/')
+        repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__)))))
         for c in [
             os.path.normpath(os.path.join(base_dir, path)),
-            os.path.normpath(os.path.join(base_dir, '..', '..', '..', path.replace('\\', '/'))),
+            os.path.normpath(os.path.join(base_dir, '..', '..', '..', rel)),
+            os.path.normpath(os.path.join(repo_root, rel)),
         ]:
             if os.path.exists(c):
                 return f'![{alt}]({c})'
