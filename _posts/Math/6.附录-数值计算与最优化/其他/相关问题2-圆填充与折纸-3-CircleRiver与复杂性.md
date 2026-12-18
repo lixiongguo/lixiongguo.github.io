@@ -28,10 +28,9 @@ $$
 
 Demaine 等人的论文还特别指出一个重要的特例：如果目标树是 **star tree**，只有一个内部节点，那么不存在 river，tree method 的优化就退化为单纯的圆放置问题。每个叶节点对应一个圆，圆半径由连接该叶节点的树边长度决定。因此，普通 circle packing 的困难性会直接传递到 origami tree method 的优化步骤中。
 
-![Circle-River设计](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20260116185739131.png)
+![Demaine et al. Figure 2：星形树及两种圆 packing 解](imgs/origami-circle-fig2.png)
 
-**图 4：Circle-River packing。**  
-圆负责叶 flap 的长度，river 负责内部边的连接宽度。它们的拓扑关联必须与目标树一致。
+*Figure 2（Demaine、Fekete、Lang [2]）：左：星形树 $T$（一个内部节点 $F$，五个叶节点 $A,\dots,E$）；中、右：叶节点顶点布局的两种可能解，每个解对应一组以叶节点为圆心的圆 packing。星形树没有内部边，故不存在 river，问题退化为普通 circle packing（不同初始布局可能得到不同局部解）。*
 
 ## 2. 复杂性：为什么自动折纸设计很难
 
@@ -69,11 +68,23 @@ Demaine 等人的困难性证明使用了从 **3-Partition** 的归约。3-Parti
 4. 一个 3-pocket 能否容纳某三个 shim，等价于对应三个数能否组成一个合法三元组；
 5. 通过构造足够多的 pocket，就把 3-Partition 实例转化成 circle placement / circle packing 实例。
 
+![Demaine et al. Figure 3：symmetric 3-pocket 与 plug、shims](imgs/origami-circle-fig3.png)
+
+*Figure 3（Demaine、Fekete、Lang [2]）：symmetric 3-pocket、plug 与 shims。由三个相切圆围出的 3-pocket 内可放入一个中等大小的 plug 圆与三个小 shim 圆，当且仅当对应三个数之和不超过容量 $1$。*
+
 论文分别给出了三角形纸、矩形纸和正方形纸上的构造：
 
 - 对 **三角形纸**，利用单位圆在等边三角形中的唯一六角格 packing，产生 $k^2$ 个 symmetric 3-pockets；
 - 对 **矩形纸**，用单位圆的刚性排列强迫出一排 3-pockets；
 - 对 **正方形纸**，构造更复杂的 gadget：先用四个半径 $1/2$ 的大圆产生 symmetric 4-pocket，再用中心圆、plug 圆、fixation 圆递归产生所需的 3-pockets。
+
+![Demaine et al. Figure 8：等边三角形中的单位圆 packing](imgs/origami-circle-fig8.png)
+
+*Figure 8（Demaine、Fekete、Lang [2]）：边长为 $2k$ 的等边三角形中 $(k+2)(k+1)/2$ 个单位圆的唯一六角格 packing，留下 $k^2$ 个全等的 symmetric 3-pockets（黑色空隙）——三角形纸归约的关键 gadget。*
+
+![Demaine et al. Figure 10：正方形纸的 gadget](imgs/origami-circle-fig10.png)
+
+*Figure 10（Demaine、Fekete、Lang [2]）：正方形纸的 gadget。四个半径 $1/2$ 的大圆产生 symmetric 4-pocket，13 个圆在其中具有唯一 packing，由此产生四个更小的 symmetric 3-pocket（箭头所示）。*
 
 因此，论文得到的关键结论是：
 
@@ -97,12 +108,11 @@ $$
 
 的正方形中。证明思路是把每个圆 $C_i$ 外接到一个尺寸按二进制层级取整的正方形 $S_i$，然后用 quadtree 式递归细分把这些正方形装入大正方形。这个结果给出的是一个通用上界或近似保证，而不是 TreeMaker 想要的最优、聚簇、拓扑相邻关系正确的布局。
 
+![Demaine et al. Figure 12：quadtree packing](imgs/origami-circle-fig12.png)
+
+*Figure 12（Demaine、Fekete、Lang [2]）：quadtree 装箱保证任意总面积不超过 $1$ 的圆集合都能装入边长 $\gamma=\frac{4}{\sqrt{\pi}}\approx 2.2567$ 的正方形。它不保证 circle-river origami design 所需的聚簇与树拓扑相邻关系。*
+
 Demaine 等人还指出几个开放点：最小充分正方形边长的最优常数仍可改进；circle placement 与 circle packing 的近似界也有差别；更重要的是，上述 quadtree packing 不会自动满足 circle-river origami design 中“树上接近的对象在纸面上也应相邻”的聚簇要求。对于带正宽度 river 的情形，如何近似所需纸张尺寸仍是更困难的问题。
-
-![折纸复杂性](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20260116191207159.png)
-
-**图 6：折纸设计算法复杂性。**  
-数学折纸中的圆填充只是全流程的一部分；从目标树、尺度优化、river 分配到 crease pattern 生成，每一步都可能引入非凸约束。
 
 ## 3. 小结
 

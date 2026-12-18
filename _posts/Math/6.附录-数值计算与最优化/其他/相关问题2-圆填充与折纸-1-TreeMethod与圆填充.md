@@ -73,10 +73,9 @@ $$
 \|p_i-p_j\|\ge s(r_i+r_j).
 $$
 
-![折纸与Circle Packing](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20260116191240682.png)
+![Lang Figure 1：蝎子的 stick figure 及圆与 river 表示](imgs/treemaker-lang-fig1.png)
 
-**图 1：折纸设计中的圆与 river 填充。**  
-圆表示叶 flap 对纸张长度的需求，river 表示内部树边对应的连接区域。注意：圆可以越过纸张边界，但圆心必须落在纸张内；真正重要的是圆心之间的距离约束和相邻关系。
+*Figure 1（Lang [1]）：左：在蝎子照片上叠加 stick figure；右：用圆与 river 表示同一棵树。浅色圆对应腿、钳、尾等叶 flap，圆半径等于对应 flap 长度；深色等宽曲线 river 对应 claw 等内部边，宽度等于对应 flap 长度。圆可以越过纸张边界，但圆心必须落在纸张内；真正重要的是圆心之间的距离约束和相邻关系。*
 
 ## 2. Tree method：目标形状先抽象成树
 
@@ -105,6 +104,10 @@ Lang 在 Bridges 2009 中的例子是蝎子。设计者先在照片上覆盖一�
 - **变换算子（transformation operator）** $F$：把平面折痕图映到三维 base，$F(P)\to Q$，其中 $P$ 是单位正方形内的点，$Q$ 是 base 三维表示中的对应点。按折纸约定（不拉伸、不自交），$F$ 是一一映射。
 - **投影算子（projection operator）** $G$：把 base 上的点 $Q$ 投影到树图，$G(Q)\to R$。它显然不是一一映射：所有 $x,y$ 坐标相同的点都投到树图上的同一点。
 - 因此当 $F$ 已知时，$S$ 经 base 到树图的变换可写成 $T=G(F(S))$。单轴 base（uniaxial base）的设计正是这个问题的**反问题**：给定 $T$，寻找变换 $F$ 与折痕图 $S$，使它们把 $S$ 变换并投影为 $T$。$T$ 对 $S$ 施加的约束正是求解的关键。
+
+![Demaine & Lang Figure 1：折痕图、折叠后的 base 与树图](imgs/treemaker-facet-fig1.png)
+
+*Figure 1（Demaine & Lang [3]）：左：单轴 base 的折痕图 $S$；中：折叠后的 base（虚线为 axis）；右：对应的树图 $T$。这正是 $T=G(F(S))$ 中 $S$、$B$、$T$ 三者的关系。*
 
 **定义（path）**：单位正方形内两点 $(P_1,P_2)$ 之间的直线段称为路径 $L(P_1,P_2)$。
 
@@ -147,9 +150,9 @@ $$
 
 
 
-**图 3：由 tree packing 推导出的 crease pattern 示例。**  
+![Lang Figure 3：TreeMaker 计算的 crease pattern](imgs/treemaker-lang-fig3.png)
 
-圆/river packing 给出全局长度分配；crease pattern 的具体线条还要通过分子填充、角平分线、垂直平分线以及局部可折条件来构造。
+*Figure 3（Lang [1]）：TreeMaker 计算的蝎子 crease pattern。左：按结构角色着色的折痕（axial 绿、hinge 蓝、ridge 红）；右：完成 mountain–valley 赋值后的折痕图。圆/river packing 给出全局长度分配；crease pattern 的具体线条还要通过分子填充、角平分线、垂直平分线以及局部可折条件来构造。*
 
 通过求解上述距离约束与填充问题，可以半自动生成折叠给定树状目标所需的展开图。Robert Lang 的 TreeMaker 正是基于这一思想：先求一组满足距离条件的叶节点位置，再生成相应的 uniaxial base crease pattern。
 

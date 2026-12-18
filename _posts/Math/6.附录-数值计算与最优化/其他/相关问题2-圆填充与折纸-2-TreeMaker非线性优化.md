@@ -58,6 +58,10 @@ $$
 
 条。复杂模型的约束数会迅速增长。
 
+![Lang Figure 2：TreeMaker 中的 stick figure 与尺度优化结果](imgs/treemaker-lang-fig2.png)
+
+*Figure 2（Lang [1]）：左：TreeMaker 中画出的蝎子 stick figure；右：尺度优化的结果（仅画圆）。当两个圆与中间 river 全部相切时，TreeMaker 在圆心之间画出绿线——这些线满足路径约束取等（active），并成为后续 crease pattern 的骨架。*
+
 ### 1.1 第一版 TreeMaker：Augmented Lagrangian Method
 
 Lang 在早期几个 TreeMaker 实现中曾写过自己的约束优化器，使用的是 **Augmented Lagrangian Method（ALM，增广拉格朗日法）**。它比单纯罚函数法更稳定，因为它不仅惩罚约束违反，还显式维护拉格朗日乘子；
@@ -276,6 +280,10 @@ Lang 的关键观察是：
 4. 把 active paths 转换成 axial crease lines；
 5. 以这些 axial paths 为框架，填入剩余 crease molecules；
 6. 得到完整 crease pattern。
+
+![Demaine & Lang Figure 4：树图、universal molecule 与 folded form](imgs/treemaker-facet-fig4.png)
+
+*Figure 4（Demaine & Lang [3]）：左：树图；中：universal molecule，标出 ridge、gusset、folded / unfolded hinge 与 pseudohinge 折痕；右：对应的 folded form，显示每条折痕折叠后的位置。active paths 先确定轴向骨架，再由这些 crease molecules 补全展开图。*
 
 因此，TreeMaker 的优化算法输入/输出可以概括为：
 
