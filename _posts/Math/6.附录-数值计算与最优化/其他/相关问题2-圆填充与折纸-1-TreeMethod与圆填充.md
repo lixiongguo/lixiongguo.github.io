@@ -29,26 +29,43 @@ $$
 T=(V,E),\qquad \ell:E\to \mathbb{R}_{>0},
 $$
 
-其中 $\ell(e)$ 是树边长度。对任意两个叶节点 $i,j$，树上路径距离为
+其中 $\ell(e)$ 是树边长度。记叶节点集合为 $L=\{1,\dots,n\}$，对任意两个叶节点 $i,j\in L$，树上路径距离为
 
 $$
 d_T(i,j)=\sum_{e\in P(i,j)}\ell(e).
 $$
 
-若叶节点在纸面上的点为 $p_i,p_j\in\Omega$，则 Lang 的 tree method 给出核心距离约束：
+### 1.1 标准最优化形式
+
+Lang 的 tree method 建模后就是一个干净的非线性规划。决策变量为全部叶节点的纸面坐标与整体缩放因子：
 
 $$
-\|p_i-p_j\|\ge s\,d_T(i,j),
+z=(p_1,\dots,p_n,s)\in(\mathbb{R}^2)^n\times\mathbb{R},\qquad p_i=(x_i,y_i)\in\Omega.
 $$
 
-其中 $s$ 是整体缩放因子。设计目标通常是最大化 $s$：
+其标准形式为
 
 $$
-\max_{p_i\in\Omega,\ s>0}\ s
-\quad
+\begin{aligned}
+\min_{z}\quad & -s\\
 \text{s.t.}\quad
-\|p_i-p_j\|\ge s\,d_T(i,j),\quad \forall i\ne j.
+& 0\le x_i\le 1,\quad 0\le y_i\le 1, && i=1,\dots,n,\\
+& s\,d_T(i,j)-\|p_i-p_j\|_2\le 0, && 1\le i<j\le n,\\
+& s\ge 0.
+\end{aligned}
+\tag{P}
 $$
+
+其中 $\|p_i-p_j\|_2$ 为纸面欧氏距离。该形式有几点说明：
+
+- 约束 $s\,d_T(i,j)-\|p_i-p_j\|_2\le0$ 即核心距离约束 $\|p_i-p_j\|_2\ge s\,d_T(i,j)$；仅叶-叶距离约束就有 $n(n-1)/2$ 条，此外是 $4n$ 个箱式（上下界）约束。
+- 因为 $s\ge0$，距离约束也可等价地写成平方形式
+  $$
+  s^2d_T(i,j)^2-\|p_i-p_j\|_2^2\le 0;
+  $$
+  平方化只是去掉根号的代数改写。
+- 目标写成 $\min -s$ 只是标准最小化约定，与最大化尺度 $s$ 等价。
+- 上述 (P) 是**理论核心模型**：只有叶节点变量、固定树边权 $\ell(e)$、距离不等式与纸张边界。圆/river 是它的几何解释；active path、对称/角度等用户条件以及可变 strain 属于 TreeMaker 的扩展，见 §4 与系列后两篇。
 
 当两个 flap 可以简化为以 $p_i,p_j$ 为圆心、半径分别为 $r_i,r_j$ 的圆时，上式退化为普通圆不相交约束：
 
@@ -131,6 +148,7 @@ $$
 
 
 **图 3：由 tree packing 推导出的 crease pattern 示例。**  
+
 圆/river packing 给出全局长度分配；crease pattern 的具体线条还要通过分子填充、角平分线、垂直平分线以及局部可折条件来构造。
 
 通过求解上述距离约束与填充问题，可以半自动生成折叠给定树状目标所需的展开图。Robert Lang 的 TreeMaker 正是基于这一思想：先求一组满足距离条件的叶节点位置，再生成相应的 uniaxial base crease pattern。
@@ -143,7 +161,29 @@ Lang 在报告中还说明，TreeMaker 生成 crease pattern 时会区分几类�
 
 这些折痕给出结构角色之后，还需要计算纸层的 **stacking order**。TreeMaker 会在 facet 图上编码层序，并据此判断每条折痕是 mountain fold、valley fold，还是保持平坦 [3]。也就是说，圆填充优化只解决 “纸张资源放在哪里”；完整展开图还需要 **几何构造 + 层序判断 + 山谷赋值**。
 
-## 4. 小结
+## 4. 与 TreeMaker 源码约束的对应
+
+TreeMaker 5 的 `tmScaleOptimizer` 基本就是对 (P) 的直接实现；源码层面的约束细节见 `相关问题3-TreeMaker_Optimization_Analysis.md`，主要对应关系如下。
+
+| 理论模型 (P) | TreeMaker 源码 | 说明 |
+|---|---|---|
+| 纸张 $\Omega=[0,1]^2$ | 矩形 $P=[0,w]\times[0,h]$，`0 <= x_i <= w`、`0 <= y_i <= h`（`SetBounds`） | 同一约束的矩形/单位化写法；圆心在纸内，不要求整圆在纸内 |
+| 变量 $(p_i,s)$ | `u[0]=m` 为 scale，`u[1+2i]`、`u[2+2i]` 为叶节点 $x_i,y_i$ | $m\leftrightarrow s$；核心 scale optimizer 同样只以叶节点为变量 |
+| 目标 $\min -s$ | `minimize -u[0]` | 一致 |
+| $s\,d_T(i,j)-\lVert p_i-p_j\rVert_2\le0$ | `PathFn1`：`m*l_ij - sqrt((x_i-x_j)^2+(y_i-y_j)^2) <= 0` | 未平方形式直接对应；`l_ij` 为树路径长度；平方形式只是等价改写 |
+| 叶对约束 $n(n-1)/2$ 条 | 每对叶节点一条路径不等式；若路径被强制 active，则改加入相等约束 | active path 等式蕴含原不等式，是更强的子问题 |
+| active constraints → 后续 crease pattern | 优化输出 $p_i,s$、active paths；再构造 axial creases、crease molecules、层序与山谷赋值 | 与 §3 对应；(P) 本身不含这些后续步骤 |
+
+以下几点**不属于 (P)**，是 TreeMaker 的扩展或实现细节：
+
+- **Scale 数值界限**：`0 <= m <= 2`、`m >= 0.1 * current_scale` 是数值保护/归一化设置，不是 tree method 的理论约束。
+- **用户条件**：13 类 `tmCondition`（对应源码 26 个低层约束函数）包括固定节点、点在纸边/角点、对称成对、共线、路径角度固定或量化、边长固定、两节点 strain 相同等，是设计者施加的额外约束，缩小可行域；其中角度量化等还带离散/非凸特点。
+- **`BoundaryFn`、`LocalizeFn`** 虽在源码中定义，但常规流程未调用。
+- **Edge / Strain 优化器**：`StrainPathFn*` 用 $l_{\mathrm{fix}}+\sigma l_{\mathrm{var}}$，`MultiStrainPathFn*` 用 $l_{\mathrm{fix}}+\sum_k\sigma_k l_k$ 替换固定的 $d_T(i,j)$，会改变树边长与目标（最大化共同 strain 或最小化加权平方 strain），属于固定树模型之外的推广，不能直接套用 Theorem 1。
+
+最后一点范围说明：Theorem 1 对折痕图上任意两点都成立，而 (P) 只显式约束叶节点对；局部平坦可折条件（Kawasaki / Maekawa）、分子填充与 facet ordering 也不在 (P) 中，而由后续构造保证。
+
+## 5. 小结
 
 按 Robert Lang 的数学折纸方法，本篇（圆填充与 tree method）可概括为：
 
@@ -160,7 +200,7 @@ Lang 在报告中还说明，TreeMaker 生成 crease pattern 时会区分几类�
 
 因此，圆填充在折纸设计中不是孤立的 packing 问题，而是 Lang tree method 中用于分配纸张资源、保证 flap 长度、并生成 uniaxial base 的核心几何步骤。TreeMaker 如何用非线性优化求解这一 packing、以及其计算复杂性，见系列后两篇。
 
-## 5. 参考文献
+## 6. 参考文献
 
 [1] Robert J. Lang. *Mathematical Methods in Origami Design*. Bridges 2009: Mathematics, Music, Art, Architecture, Culture, 2009.
 
