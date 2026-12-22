@@ -6,16 +6,6 @@ categories: ["Parameterization", "Parameterization-Appendix"]
 mathjax: true
 ---
 
-Boolean LP（0–1 线性规划）是 NP-hard 的，但它有一条特别干净的松弛理论。本文讲三件事：
-
-1. **纯 Boolean LP 上，LP 松弛与 Lagrangian 松弛给出完全相同的界**（两个对偶问题是同一个）；
-2. 由此得到**下界链与最优性认证**：不必枚举 $2^n$ 也能给出可证明的界与间隙；
-3. 对偶变量的**影子价格解释**与 **reduced-cost 变量固定**。
-
-一般凸优化的敏感性理论（扰动函数、灵敏度方程组、允许变化范围、退化）见 [敏感性分析与影子价格](2019-07-15-敏感性分析.md)，本文只保留 Boolean LP 特有的部分。
-
-## Boolean LP 与两种松弛
-
 **Boolean LP（0–1 线性规划）** 的标准形式：
 
 $$
@@ -24,6 +14,8 @@ $$
 $$
 
 $\le$ 型约束乘以 $-1$、等式拆成两条不等式、有界整数用二进制展开 $z=L+\sum_k2^kb_k$ 均可化到此形式，故不失一般性。可行域是**有限点集**，$z^*$ 一般难求（NP-hard）。
+
+## Boolean LP 与两种松弛
 
 **LP 松弛**：把 $\boldsymbol x\in\{0,1\}^n$ 放宽为盒约束 $\boldsymbol 0\le\boldsymbol x\le\boldsymbol 1$，
 

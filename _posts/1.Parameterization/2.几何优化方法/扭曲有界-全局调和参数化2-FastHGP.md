@@ -218,6 +218,7 @@ ATP 只负责第 2 步。若 ATP 失败（约一成情形），后续 Newton 往
 $$
 \tilde J := J\circ H,\qquad
 \tilde J:\mathbb{R}^{2(|\partial V|+|C|+n-1)}\to\mathbb{R}^{4|T_{cb}|}
+\tag{6}
 $$
 
 其中 $J$ 计算 $T_{cb}$ 上的 Jacobian 并分解为**相似/反相似部分** $f_z^i,f_{\bar z}^i$（Wirtinger 导数，基本就是 (4) 中限制在 $V_{cb}$ 的 $D$ 加上换基）。给定 $c$ 可算出所有面上的 $(f_z,f_{\bar z})$；反过来，指定各面上的目标导数后，可在加权最小二乘意义下反解最接近的调和映射 $c$。
@@ -375,6 +376,10 @@ Observation 2 保证：只在 $T_{cb}$ 上压能量，就能有效降低全网�
 5. **选择性求逆是速度来源**：只取 $K^{-1}$ 中 $V_{cb}$ 的行，代价 ≈ 1 次 LU，比"分解 + 多次回代再丢弃"快一个数量级；完整零空间基自始至终不被构造。
 6. **ATP 求可行初值，Projected Newton 压畸变**，二者都在同一个低维空间中工作；无锥 + trivial holonomy 时 ATP 被 [GGT06] 的一次线性求解取代，且带理论保证。浏览器简化实现以 LSCM 代替 ATP/Tutte，仅保留对称 Dirichlet 精修。
 7. **主要残留问题**：ATP 的可行性（$\mathcal{N}(A_{\text{hgp}})\cap B$ 是否非空）依赖 frame 选择；负 cotangent 权导致的孤立翻转需启发式修补。
+
+## 附录
+
+与主文配套的 Nocedal–Wright 课后习题（18.7）与 Boyd《Convex Optimization》课后习题（5.27）已单独成文，见《[FastHGP — 子空间方法加速的局部单射调和映射：附录](扭曲有界-全局调和参数化2-FastHGP-附录.md)》。
 
 ## 参考文献
 

@@ -1,10 +1,3 @@
----
-layout: post
-title: "Nocedal–Wright 数值优化：课后习题 ↔ 解读文章对应表"
-category: Parameterization
-categories: ["Parameterization", "Parameterization-Appendix"]
-mathjax: true
----
 
 ## 按解读文章反查习题
 
