@@ -1,4 +1,4 @@
-交替极小化不是新的构造。换到对偶侧看：**ALM 是对偶函数上的邻近点法，ADMM 是把这一邻近步替换成 Douglas–Rachford 分裂 (DRS)**。沿用《有约束优化2》的记号：$\boldsymbol{c}(\boldsymbol{x},\boldsymbol{z})=\boldsymbol{x}-\boldsymbol{z}$，$\theta(\boldsymbol{\lambda})=\inf_{\boldsymbol{x},\boldsymbol{z}}\mathcal{L}(\boldsymbol{x},\boldsymbol{z},\boldsymbol{\lambda})$，其中 $\mathcal{L}$ 不含罚项。
+交替极小化不是新的构造。换到对偶侧看：**ALM 是对偶函数上的邻近点法，ADMM 是把这一邻近步替换成 Douglas–Rachford 分裂 (DRS)**。沿用《复合优化：近端算子、FISTA 与 ADMM》§5 的记号：$\boldsymbol{c}(\boldsymbol{x},\boldsymbol{z})=\boldsymbol{x}-\boldsymbol{z}$，$\theta(\boldsymbol{\lambda})=\inf_{\boldsymbol{x},\boldsymbol{z}}\mathcal{L}(\boldsymbol{x},\boldsymbol{z},\boldsymbol{\lambda})$，其中 $\mathcal{L}$ 不含罚项。
 
 #### 乘子步 = 对偶函数上的邻近点法
 
@@ -8,9 +8,9 @@ $$
 \boldsymbol{\lambda}^{k+1}=\arg\max_{\boldsymbol{\lambda}}\Bigl\{\theta(\boldsymbol{\lambda})-\frac{1}{2\rho}\bigl\lVert \boldsymbol{\lambda}-\boldsymbol{\lambda}^{k}\bigr\rVert_2^2\Bigr\},
 $$
 
-即每步不追 $\theta$ 的精确极大点，而追「加上回拉二次项后」的极大点，回拉强度由 $\rho$ 控制——这就是**邻近点法 (proximal point)**。与《有约束优化2》§关键恒等式 (★) 中的 $-\frac{1}{2\mu}\lVert \boldsymbol{\lambda}\rVert_2^2$（该篇的 $\mu$ 即本篇的 $\rho$）只差正则的对象：那里正则 $\boldsymbol{\lambda}$ 本身（消去后得到罚函数），这里正则 $\boldsymbol{\lambda}-\boldsymbol{\lambda}^{k}$（消去后得到乘子步）。
+即每步不追 $\theta$ 的精确极大点，而追「加上回拉二次项后」的极大点，回拉强度由 $\rho$ 控制——这就是**邻近点法 (proximal point)**。与《内点与外点罚函数：对数障碍与二次罚函数》§1.2 关键恒等式 (★) 中的 $-\frac{1}{2\mu}\lVert \boldsymbol{\lambda}\rVert_2^2$（该篇的 $\mu$ 即本篇的 $\rho$）只差正则的对象：那里正则 $\boldsymbol{\lambda}$ 本身（消去后得到罚函数），这里正则 $\boldsymbol{\lambda}-\boldsymbol{\lambda}^{k}$（消去后得到乘子步）。
 
-用该篇 §小例 的同一问题验证：$\min\frac12x^2$ s.t. $x-1=0$，$\theta(\lambda)=-\frac12\lambda^2+\lambda$。
+用该篇 §1.2 的同一问题验证：$\min\frac12x^2$ s.t. $x-1=0$，$\theta(\lambda)=-\frac12\lambda^2+\lambda$。
 
 - **ALM**：由 $\partial_x\mathcal{L}_\rho=0$ 得 $x=\frac{\rho+\lambda}{1+\rho}$，故 $c=x-1=\frac{\lambda-1}{1+\rho}$，$\lambda^{+}=\lambda-\rho c=\frac{\lambda+\rho}{1+\rho}$；
 - **邻近点法**：驻点方程 $1-\lambda-\frac{\lambda-\lambda^{k}}{\rho}=0$，解出 $\lambda^{+}=\frac{\lambda^{k}+\rho}{1+\rho}$。
