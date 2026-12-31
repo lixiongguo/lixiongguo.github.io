@@ -3,80 +3,88 @@ layout: post
 title: "Flow Matching：连续标准化流的仿真无关训练"
 date: 2023-03-01
 categories: [DiffusionModel]
+mathjax: true
 ---
-> 本文是 Flow Matching 系列的第二篇，介绍 Flow Matching 如何实现对连续标准化流（CNF）的仿真无关训练。建议先阅读第一篇：标准化流基础。
 
-## 1. 从 CNF 到 Flow Matching
+> 本文是 Flow Matching 系列的第二篇。前置阅读：[标准化流基础]({% post_url 2.Machine Learning/2.扩散模型/2021-01-01-标准化流基础：从离散流到连续流 %})。
 
-Flow Matching 是一个 **simulation-free** 的训练 CNF 方法，基于对**固定的（fixed）条件概率路径**（conditional probability paths）的向量场的回归。
+## 1. Flow Matching 的基本思想
 
-![image-20250731091244588](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250731091244588.png)
+Flow Matching 是一个 **simulation-free** 的训练 CNF 的方法：它不模拟 ODE，而是回归能生成给定概率路径的向量场。
+
+### 1.1 连续性方程：密度与向量场
+
+设 $p_t(x)$ 是概率路径（$x_t$ 的边缘密度），$v_t(x)$ 是向量场。概率质量守恒要求二者满足连续性方程：
 
 $$
-p_t(x) = [\phi_t]_\sharp \, p_0(x), \quad \frac{\partial p_t(x)}{\partial t} = -\text{div}(v_t(x) p_t(x))
+\underbrace{\frac{\partial p_t(x)}{\partial t}}_{\text{密度变化}}
+=-\underbrace{\nabla\cdot\big(p_t(x)v_t(x)\big)}_{\text{净流入}}.
 $$
-即密度变化 = 概率质量的流入/流出。
 
-![image-20250731091346094](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250731091346094.png)
+其中 $p_t(x)v_t(x)$ 是概率质量流，$-\nabla\cdot(p_tv_t)$ 是单位时间净流入的密度。直观上：
 
-> 核心思路：不求解单个复杂的映射函数，而是用一个向量场（velocity field）驱动连续变换。密度变化由散度（divergence）刻画——散度为正表示概率质量流出，散度为负表示流入。由此将生成问题转化为学习一个"引导"概率流动的向量场。
+- 流入大于流出时，该点概率密度增加；
+- 流出大于流入时，该点概率密度减少；
+- 流入与流出平衡时，密度保持稳定。
 
+这里的散度刻画「净流出量」：传统做法是先给定粒子动力学，再推导密度的演化方程；Flow Matching 则反过来——先指定从噪声到数据的概率路径 $p_t$，再学习实现它的向量场 $v_t$。
 
+### 1.2 概率路径与 OT 路径
 
-> Flow Matching 兼容一族通用的高斯概率路径，用于在噪声和数据样本之间进行变换——这包含了现有的扩散路径作为特例。
+Flow Matching 兼容一族通用的高斯概率路径，用于在噪声和数据样本之间变换；现有的扩散路径是其中的特例。
 
-Flow Matching 也有更好的生成路径。非 diffusion probability paths 实现了更高效的 CNF 训练。
+其中特别有用的是用**最优传输（OT）位移插值**来定义条件概率路径。这类路径通常比扩散路径更直，训练和采样更快，泛化也更好。作者在 ImageNet 上验证了 Flow Matching 以及 OT 路径构造的有效性。
 
+## 2. 向量场、流与 CNF
 
+随时间变化的向量场 $v_t:\mathbb{R}^d\to\mathbb{R}^d$ 可以构造一个时间依赖的微分同胚映射，称为**流（flow）** $\phi_t:\mathbb{R}^d\to\mathbb{R}^d$，它由 ODE 定义：
 
-> Flow Matching 为训练扩散模型提供了一种替代方案。更重要的是，它为使用非扩散概率路径训练 CNF 打开了大门。
+$$
+\frac{d}{dt}\phi_t(x)=v_t(\phi_t(x)),\qquad \phi_0(x)=x.
+$$
 
-OT（Optimal Transport）Displacement path 比 diffusion path 要更加高效：
+CNF 用这个流把一个简单先验密度 $p_0$ 推为更复杂的分布 $p_1$（push-forward）：
 
-> 特别值得关注的是使用最优传输（OT）位移插值来定义条件概率路径。这些路径比扩散路径更高效，提供更快的训练和采样，并具有更好的泛化能力。在 ImageNet 上使用 Flow Matching 训练 CNF 证明了这一点。
+$$
+p_t=[\phi_t]_\sharp\,p_0,
+$$
 
-## 2. 向量场的定义
+写成密度为
 
-向量场的定义：$\phi_t(x)$ 是 $\mathbb{R}^d$ 的点，而 $v_t$ 是 $\mathbb{R}^d$ 的向量。
+$$
+p_t(x)=p_0\big(\phi_t^{-1}(x)\big)
+\left|\det\frac{\partial\phi_t^{-1}(x)}{\partial x}\right|.
+$$
 
-![image-20250709201223238](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250709201223238.png)
+实际中用神经网络建模向量场：
 
-$$\frac{d\phi_t(x)}{dt} = v_t(\phi_t(x)), \quad \phi_0(x) = x$$
+$$
+v_t(x;\theta),
+$$
 
-CNF 就是用 Flow 将一个简单分布 $p_0$ 转化为一个复杂分布 $p_1$（Push Forward）。
-
-![image-20250709201922658](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250709201922658.png)
-
-$$p_t = [\phi_t]_\sharp \, p_0$$
-
-![image-20250709201954876](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250709201954876.png)
-
-$$p_t(x) = p_0(\phi_t^{-1}(x)) \left|\det \frac{d\phi_t^{-1}(x)}{dx}\right|$$
-
-用神经网络建模向量场 $v_t$：
-
-> 用神经网络来建模向量场 $v_t$：$v_t(x; \theta)$，其中 $\theta$ 为网络参数。
+其中 $\theta$ 为网络参数。
 
 ## 3. Flow Matching 训练目标
 
-将目标分布参数化为 $p_1(x, \theta)$，求其到 $p_0$ 的变换：
+把目标分布参数化为 $p_1(x;\theta)$，最小化它到数据分布的 KL 散度：
 
-![image-20250928084055471](https://lgximgs.oss-cn-beijing.aliyuncs.com/images/image-20250928084055471.png)
+$$
+\begin{aligned}
+\mathrm{KL}\big(p_{\text{data}}(x)\,\|\,p_1(x;\theta)\big)
+&=\int p_{\text{data}}(x)\log\frac{p_{\text{data}}(x)}{p_1(x;\theta)}\,dx\\
+&=-\int p_{\text{data}}(x)\log p_1(x;\theta)\,dx+\text{const}\\
+&=-\mathbb{E}_{p_{\text{data}}(x)}\big[\log p_1(x;\theta)\big]+\text{const}.
+\end{aligned}
+$$
 
-$$\mathcal{L}(\theta) = \text{KL}(p_{\text{data}}(x) \| p_1(x; \theta)) = -\mathbb{E}_{p_{\text{data}}(x)}[\log p_1(x; \theta)] + \text{const}$$
+然而要直接优化上式，需要知道生成 $p_t$ 的目标向量场 $u_t(x)$。Flow Matching 的目标是让模型去匹配它：
 
-我们的目的是训练一个能回归出目标向量场的模型。事实上，我们可以通过 FM 构造 OT 路径：
+$$
+\mathcal{L}_{\text{FM}}(\theta)
+=\mathbb{E}_{t,\,p_t(x)}
+\big[\|v_t(x;\theta)-u_t(x)\|^2\big],
+$$
 
+其中 $t\sim\mathcal{U}[0,1]$。这个目标很直观：**回归能生成期望概率路径的目标向量场**。但实际中 $p_t$ 和 $u_t$ 往往没有闭式解，这正是下一篇要解决的问题。
 
-
-> 我们提出 Flow Matching 目标，一个简单直观的训练目标：回归到能生成期望概率路径的目标向量场。
-
-
-
-> 我们在 ImageNet 这一大规模高多样性的图像数据集上验证了 Flow Matching 及通过最优传输路径的构造。我们发现可以轻松训练模型以达到有竞争力的结果。
-
-对应的 Flow Matching 的训练目标如下，就是匹配一个向量场 $u_t(x)$：
-
-$$\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{t, p_t(x)} \| v_t(x; \theta) - u_t(x) \|^2$$
-
-下一篇将解决 FM 目标在实际中不可行的问题，介绍**条件概率路径与边缘化**这一核心技巧。
+下一篇：[条件流匹配：条件概率路径与边缘化]({% post_url 2.Machine Learning/2.扩散模型/2021-05-01-条件流匹配：条件概率路径与边缘化 %}).
